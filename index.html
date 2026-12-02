@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokémon Legends: Z-A | Pokédex & Tương Tác Hệ</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#070b14">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #070b14;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Hiệu ứng nền Prism Tower */
+        .bg-lumiose {
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(0, 240, 255, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(250, 204, 21, 0.08) 0%, transparent 40%);
+        }
+
+        /* Thanh cuộn tùy chỉnh */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.7);
+        }
+
+        /* Hiệu ứng chuyển Slide mượt mà (3 Slides = 300%) */
+        .slides-wrapper {
+            display: flex;
+            width: 300%;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .slide-panel {
+            width: 33.333333%;
+            flex-shrink: 0;
+        }
+
+        /* Glassmorphism card */
+        .glass-card {
+            background: rgba(17, 24, 39, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+<body class="bg-lumiose min-h-screen flex flex-col">
+
+    <!-- HEADER & THANH ĐIỀU HƯỚNG SLIDE -->
+    <header class="sticky top-0 z-50 glass-card border-b border-cyan-500/20 px-4 py-3">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
+            <!-- Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-emerald-500 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                    <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M3 12h6m6 0h6"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-cyan-300 via-white to-yellow-300 bg-clip-text text-transparent">
+                        POKÉMON LEGENDS: Z-A
+                    </h1>
+                    <p class="text-xs text-slate-400">Lumiose City Pokédex, Dual-Type & Skill Analyzer</p>
+                </div>
+            </div>
+
+            <!-- Nút chuyển 3 Slide -->
+            <div class="flex flex-wrap items-center justify-center gap-1.5 bg-slate-900/90 p-1.5 rounded-xl border border-slate-700/60">
+                <button id="btn-slide-1" onclick="goToSlide(0)" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 shadow-md">
+                    1. Tra Cứu Pokémon
+                </button>
+                <button id="btn-slide-2" onclick="goToSlide(1)" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-300 hover:text-white hover:bg-slate-800">
+                    2. Tương Tác Song Hệ
+                </button>
+                <button id="btn-slide-3" onclick="goToSlide(2)" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-300 hover:text-white hover:bg-slate-800">
+                    3. Kho Chiêu Thức (Skills)
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTAINER CHỨA 3 SLIDE -->
+    <main class="flex-1 w-full overflow-hidden relative">
+        <div id="slides-wrapper" class="slides-wrapper">
+            
+            <!-- ==================== SLIDE 1: TRA CỨU POKÉMON ==================== -->
+            <section class="slide-panel px-4 py-6">
+                <div class="max-w-7xl mx-auto space-y-6">
+                    
+                    <!-- Thanh tìm kiếm & Bộ lọc hệ -->
+                    <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+                        <div class="flex flex-col md:flex-row gap-3">
+                            <div class="relative flex-1">
+                                <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                </svg>
+                                <input type="text" id="search-input" placeholder="Tìm tên Pokémon (VD: Mega Dragonite, Zygarde, Baxcalibur, #001...)" 
+                                    class="w-full pl-11 pr-4 py-3 bg-slate-900/90 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition">
+                            </div>
+                            <select id="group-filter" onchange="setGroupFilter(this.value)" class="px-4 py-3 bg-slate-900/90 hover:bg-slate-800 text-slate-200 text-sm font-medium rounded-xl border border-slate-700 focus:outline-none focus:border-cyan-400 transition">
+                                <option value="ALL">Tất cả (230 Base + DLC + Mega)</option>
+                                <option value="BASE_230">230 Pokémon Pokédex Lumiose</option>
+                                <option value="MEGA">Tất cả dạng Mega Evolution</option>
+                                <option value="DLC">Pokémon & Mega DLC Mega Dimension</option>
+                            </select>
+                            <button onclick="resetFilters()" class="px-4 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium rounded-xl border border-slate-700 transition whitespace-nowrap">
+                                Đặt lại bộ lọc
+                            </button>
+                        </div>
+
+                        <!-- Bộ lọc nhanh 18 hệ -->
+                        <div>
+                            <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Lọc theo hệ (Type):</p>
+                            <div id="type-filter-container" class="flex flex-wrap gap-1.5">
+                                <!-- Render bằng JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bố cục 2 cột: Danh sách Pokémon (Trái) & Chi tiết Pokémon (Phải) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                        
+                        <!-- Cột trái: Danh sách thẻ Pokémon -->
+                        <div class="lg:col-span-5 glass-card rounded-2xl p-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider">Danh sách Pokémon</h2>
+                                <span id="result-count" class="text-xs px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300 font-semibold">0 loài</span>
+                            </div>
+                            <div id="pokemon-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5 max-h-[600px] overflow-y-auto pr-1">
+                                <!-- Render bằng JS -->
+                            </div>
+                        </div>
+
+                        <!-- Cột phải: Chi tiết Pokémon -->
+                        <div id="pokemon-detail" class="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-6 space-y-6">
+                            <!-- Render bằng JS -->
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SLIDE 2: MÁY TÍNH TƯƠNG TÁC SONG HỆ ==================== -->
+            <section class="slide-panel px-4 py-6">
+                <div class="max-w-5xl mx-auto space-y-6">
+                    
+                    <!-- Tiêu đề & Bộ chọn 2 hệ -->
+                    <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-4">
+                            <div>
+                                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                                    <span class="w-2.5 h-6 bg-yellow-400 rounded-full inline-block"></span>
+                                    Máy Tính Tương Tác Song Hệ (Phòng Thủ)
+                                </h2>
+                                <p class="text-sm text-slate-400 mt-1">Chọn Hệ 1 và Hệ 2 của Pokémon để xem sát thương phải nhận từ 18 hệ tấn công.</p>
+                            </div>
+                            <button onclick="resetDualType()" class="self-start sm:self-auto px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 rounded-xl border border-slate-700 transition">
+                                Xóa Hệ 2
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <!-- Chọn Hệ 1 -->
+                            <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-800">
+                                <label class="block text-xs font-bold text-cyan-400 uppercase tracking-wider mb-2">Hệ 1 (Bắt buộc)</label>
+                                <select id="calc-type-1" onchange="updateDualTypeCalc()" class="w-full bg-slate-950 border border-slate-700 text-white text-sm rounded-xl p-3 focus:outline-none focus:border-cyan-400">
+                                    <!-- Render bằng JS -->
+                                </select>
+                            </div>
+
+                            <!-- Chọn Hệ 2 -->
+                            <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-800">
+                                <label class="block text-xs font-bold text-yellow-400 uppercase tracking-wider mb-2">Hệ 2 (Tùy chọn)</label>
+                                <select id="calc-type-2" onchange="updateDualTypeCalc()" class="w-full bg-slate-950 border border-slate-700 text-white text-sm rounded-xl p-3 focus:outline-none focus:border-yellow-400">
+                                    <!-- Render bằng JS -->
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Hiển thị tổ hợp đang chọn -->
+                        <div class="flex items-center justify-center gap-3 pt-2">
+                            <span class="text-sm text-slate-400">Tổ hợp đang phân tích:</span>
+                            <div id="calc-selected-badges" class="flex items-center gap-2"></div>
+                        </div>
+                    </div>
+
+                    <!-- Kết quả phân tích 18 hệ -->
+                    <div id="calc-results" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Render bằng JS -->
+                    </div>
+
+                    <!-- Pokémon sở hữu tổ hợp hệ này -->
+                    <div id="calc-pokemon-matches" class="glass-card rounded-2xl p-5 space-y-4">
+                        <!-- Render bằng JS -->
+                    </div>
+
+                    <!-- Gợi ý Pokémon đối đầu -->
+                    <div id="calc-counter-suggestions" class="glass-card rounded-2xl p-5 space-y-4">
+                        <!-- Render bằng JS -->
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- ==================== SLIDE 3: KHO CHIÊU THỨC (SKILLS) & ĐÁNH GIÁ ==================== -->
+            <section class="slide-panel px-4 py-6">
+                <div class="max-w-6xl mx-auto space-y-6">
+                    
+                    <!-- Thanh tìm kiếm Pokémon & Tên Skill -->
+                    <div class="glass-card rounded-2xl p-5 space-y-4">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                            <div>
+                                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                                    <span class="w-2.5 h-6 bg-emerald-400 rounded-full inline-block"></span>
+                                    Kho Chiêu Thức (Skills) & Cơ Chế Thời Gian Thực
+                                </h2>
+                                <p class="text-sm text-slate-400 mt-1">Tìm theo tên Pokémon hoặc tìm trực tiếp tên Skill để xem cơ chế gây sát thương, hồi chiêu (Cooldown), TM/Tutor & đánh giá hiệu quả.</p>
+                            </div>
+                            <div class="bg-slate-900/90 px-3.5 py-2 rounded-xl border border-emerald-500/30 text-xs text-emerald-300 font-medium">
+                                Cơ chế mới: Cooldown & Phạm vi (Range)
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <!-- Tìm theo Pokémon -->
+                            <div class="relative">
+                                <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                </svg>
+                                <input type="text" id="skill-search-input" placeholder="Tìm Pokémon để xem bộ skill (VD: Zygarde, Charizard...)" 
+                                    class="w-full pl-11 pr-4 py-3 bg-slate-900/90 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 transition">
+                                <div id="skill-search-dropdown" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-40 max-h-64 overflow-y-auto">
+                                    <!-- Gợi ý tìm kiếm -->
+                                </div>
+                            </div>
+
+                            <!-- Tìm theo tên Skill -->
+                            <div class="relative">
+                                <svg class="w-5 h-5 text-amber-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                </svg>
+                                <input type="text" id="move-search-input" placeholder="Tìm tên Skill (VD: Moonblast, Earthquake, Close Combat...)" 
+                                    class="w-full pl-11 pr-10 py-3 bg-slate-900/90 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition">
+                                <button id="clear-move-search" onclick="clearMoveSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs font-bold px-1.5 py-0.5 rounded bg-slate-800">
+                                    ✕
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kết quả tìm kiếm theo tên Skill (Ẩn khi chưa nhập) -->
+                    <div id="skill-search-results" class="hidden space-y-4">
+                        <!-- Render bằng JS -->
+                    </div>
+
+                    <!-- Chi tiết bộ Skill của Pokémon đang chọn -->
+                    <div id="skill-detail-container" class="space-y-6">
+                        <!-- Render bằng JS -->
+                    </div>
+
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- NÚT CHUYỂN SLIDE NỔI (TRÊN DESKTOP) -->
+    <button onclick="prevSlide()" id="float-prev" class="hidden fixed left-3 top-1/2 -translate-y-1/2 z-40 w-10 h-10 rounded-full glass-card items-center justify-center text-cyan-300 hover:bg-cyan-500/20 transition shadow-lg" title="Slide trước">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+    </button>
+    <button onclick="nextSlide()" id="float-next" class="hidden md:flex fixed right-3 top-1/2 -translate-y-1/2 z-40 w-10 h-10 rounded-full glass-card items-center justify-center text-cyan-300 hover:bg-cyan-500/20 transition shadow-lg" title="Slide tiếp theo">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+    </button>
+
+    <script>
+        // =========================================================================
+        // 1. DỮ LIỆU 18 HỆ (TYPES) & MA TRẬN TƯƠNG TÁC
+        // =========================================================================
+        const TYPES = {
+            Normal:   { vi: "Thường",    color: "#A8A77A" },
+            Fire:     { vi: "Lửa",       color: "#EE8130" },
+            Water:    { vi: "Nước",      color: "#6390F0" },
+            Electric: { vi: "Điện",      color: "#F7D02C" },
+            Grass:    { vi: "Cỏ",        color: "#7AC74C" },
+            Ice:      { vi: "Băng",      color: "#96D9D6" },
+            Fighting: { vi: "Giác đấu",  color: "#C22E28" },
+            Poison:   { vi: "Độc",       color: "#A33EA1" },
+            Ground:   { vi: "Đất",       color: "#E2BF65" },
+            Flying:   { vi: "Bay",       color: "#A98FF3" },
+            Psychic:  { vi: "Tâm linh",  color: "#F95587" },
+            Bug:      { vi: "Bọ",        color: "#A6B91A" },
+            Rock:     { vi: "Đá",        color: "#B6A136" },
+            Ghost:    { vi: "Ma",        color: "#735797" },
+            Dragon:   { vi: "Rồng",      color: "#6F35FC" },
+            Dark:     { vi: "Bóng tối",  color: "#705746" },
+            Steel:    { vi: "Thép",      color: "#B7B7CE" },
+            Fairy:    { vi: "Tiên",      color: "#D685AD" }
+        };
+
+        const TYPE_CHART = {
+            Normal:   { Rock: 0.5, Ghost: 0, Steel: 0.5 },
+            Fire:     { Fire: 0.5, Water: 0.5, Grass: 2, Ice: 2, Bug: 2, Rock: 0.5, Dragon: 0.5, Steel: 2 },
+            Water:    { Fire: 2, Water: 0.5, Grass: 0.5, Ground: 2, Rock: 2, Dragon: 0.5 },
+            Electric: { Water: 2, Electric: 0.5, Grass: 0.5, Ground: 0, Flying: 2, Dragon: 0.5 },
+            Grass:    { Fire: 0.5, Water: 2, Grass: 0.5, Poison: 0.5, Ground: 2, Flying: 0.5, Bug: 0.5, Rock: 2, Dragon: 0.5, Steel: 0.5 },
+            Ice:      { Fire: 0.5, Water: 0.5, Grass: 2, Ice: 0.5, Ground: 2, Flying: 2, Dragon: 2, Steel: 0.5 },
+            Fighting: { Normal: 2, Ice: 2, Poison: 0.5, Flying: 0.5, Psychic: 0.5, Bug: 0.5, Rock: 2, Ghost: 0, Dark: 2, Steel: 2, Fairy: 0.5 },
+            Poison:   { Grass: 2, Poison: 0.5, Ground: 0.5, Rock: 0.5, Ghost: 0.5, Steel: 0, Fairy: 2 },
+            Ground:   { Fire: 2, Electric: 2, Grass: 0.5, Poison: 2, Flying: 0, Bug: 0.5, Rock: 2, Steel: 2 },
+            Flying:   { Electric: 0.5, Grass: 2, Fighting: 2, Bug: 2, Rock: 0.5, Steel: 0.5 },
+            Psychic:  { Fighting: 2, Poison: 2, Psychic: 0.5, Dark: 0, Steel: 0.5 },
+            Bug:      { Fire: 0.5, Grass: 2, Fighting: 0.5, Poison: 0.5, Flying: 0.5, Psychic: 2, Ghost: 0.5, Dark: 2, Steel: 0.5, Fairy: 0.5 },
+            Rock:     { Fire: 2, Ice: 2, Fighting: 0.5, Ground: 0.5, Flying: 2, Bug: 2, Steel: 0.5 },
+            Ghost:    { Normal: 0, Psychic: 2, Ghost: 2, Dark: 0.5 },
+            Dragon:   { Dragon: 2, Steel: 0.5, Fairy: 0 },
+            Dark:     { Fighting: 0.5, Psychic: 2, Ghost: 2, Dark: 0.5, Fairy: 0.5 },
+            Steel:    { Fire: 0.5, Water: 0.5, Electric: 0.5, Ice: 2, Rock: 2, Steel: 0.5, Fairy: 2 },
+            Fairy:    { Fire: 0.5, Fighting: 2, Poison: 0.5, Dragon: 2, Dark: 2, Steel: 0.5 }
+        };
+
+        // =========================================================================
+        // 2. KHO CHIÊU THỨC (SKILLS) THEO HỆ & CƠ CHẾ THỜI GIAN THỰC LEGENDS: Z-A
+        // =========================================================================
+        const SKILLS_BY_TYPE = {
+            Grass: [
+                { name: "Leaf Blade", cat: "Vật lý", power: 90, cd: "6s", range: "Cận chiến", tier: "S", best: true, desc: "Chém nhanh bằng lá sắc bén, tỷ lệ chí mạng cao. Thời gian ra đòn cực ngắn, rất dễ né đòn phản công." },
+                { name: "Energy Ball", cat: "Đặc biệt", power: 90, cd: "7s", range: "Tầm xa", tier: "A", best: false, desc: "Bắn quả cầu năng lượng tự nhiên từ xa, có 10% cơ hội giảm Thủ Đặc Biệt của mục tiêu." },
+                { name: "Giga Drain", cat: "Đặc biệt", power: 75, cd: "8s", range: "Tầm trung", tier: "A", best: false, desc: "Hút sinh lực đối thủ để hồi lại 50% lượng sát thương gây ra, cực tốt để trụ giao tranh." }
+            ],
+            Fire: [
+                { name: "Flamethrower", cat: "Đặc biệt", power: 90, cd: "7s", range: "Tầm xa (Tia)", tier: "S", best: true, desc: "Phun luồng lửa liên tục theo đường thẳng, dễ trúng mục tiêu đang di chuyển và có 10% gây Bỏng." },
+                { name: "Flare Blitz", cat: "Vật lý", power: 120, cd: "10s", range: "Lao vào", tier: "A", best: false, desc: "Bọc lửa toàn thân lao thẳng vào địch, sát thương bùng nổ nhưng chịu phản sát thương." },
+                { name: "Fire Spin", cat: "Đặc biệt", power: 35, cd: "5s", range: "AoE vùng", tier: "B", best: false, desc: "Tạo vòng xoáy lửa giữ chân và gây sát thương theo thời gian trong khu vực." }
+            ],
+            Water: [
+                { name: "Surf", cat: "Đặc biệt", power: 90, cd: "7.5s", range: "AoE rộng", tier: "S", best: true, desc: "Tạo cơn sóng lớn quét sạch xung quanh bản thân, cực kỳ hiệu quả khi bị nhiều Pokémon hoang dã vây." },
+                { name: "Liquidation", cat: "Vật lý", power: 85, cd: "6.5s", range: "Cận chiến", tier: "A", best: false, desc: "Đập nước áp suất cao vào mục tiêu, có 20% giảm Thủ Vật Lý." },
+                { name: "Aqua Jet", cat: "Vật lý", power: 40, cd: "3.5s", range: "Lao nhanh", tier: "A", best: false, desc: "Lao tới với tốc độ cực nhanh để áp sát hoặc kết liễu mục tiêu ít máu." }
+            ],
+            Electric: [
+                { name: "Thunderbolt", cat: "Đặc biệt", power: 90, cd: "7s", range: "Tầm xa", tier: "S", best: true, desc: "Giáng tia sét tức thời vào vị trí mục tiêu, gần như không thể né và có 10% gây Tê liệt." },
+                { name: "Wild Charge", cat: "Vật lý", power: 90, cd: "7s", range: "Lao vào", tier: "A", best: false, desc: "Tích điện lao vào húc mục tiêu, gây sát thương vật lý cao." },
+                { name: "Volt Switch", cat: "Đặc biệt", power: 70, cd: "6s", range: "Tầm xa + Rút lui", tier: "A", best: false, desc: "Bắn tia điện rồi lùi lại giữ khoảng cách an toàn." }
+            ],
+            Ice: [
+                { name: "Ice Beam", cat: "Đặc biệt", power: 90, cd: "7s", range: "Tầm xa (Tia)", tier: "S", best: true, desc: "Bắn tia băng giá chuẩn xác, khắc chế cực mạnh hệ Rồng và Bay." },
+                { name: "Icicle Crash", cat: "Vật lý", power: 85, cd: "7.5s", range: "Tầm trung (AoE)", tier: "A", best: false, desc: "Thả các tảng băng lớn từ trên xuống, có tỷ lệ làm choáng nhẹ." }
+            ],
+            Fighting: [
+                { name: "Close Combat", cat: "Vật lý", power: 120, cd: "9s", range: "Cận chiến", tier: "S", best: true, desc: "Tung liên hoàn cước cận chiến với sát thương khổng lồ, nhưng giảm nhẹ Phòng thủ trong 5s." },
+                { name: "Aura Sphere", cat: "Đặc biệt", power: 80, cd: "6s", range: "Tầm xa (Đuổi)", tier: "A", best: false, desc: "Bắn quả cầu khí công tự động bám theo mục tiêu, không bao giờ trượt." }
+            ],
+            Poison: [
+                { name: "Sludge Bomb", cat: "Đặc biệt", power: 90, cd: "7s", range: "Tầm xa (AoE)", tier: "S", best: true, desc: "Ném bom bùn độc nổ lan, có 30% gây Trúng độc (rút máu liên tục)." },
+                { name: "Poison Jab", cat: "Vật lý", power: 80, cd: "6s", range: "Cận chiến", tier: "A", best: false, desc: "Đâm nhanh bằng gai độc, hồi chiêu ngắn và dễ gây Độc." }
+            ],
+            Ground: [
+                { name: "Earthquake", cat: "Vật lý", power: 100, cd: "8.5s", range: "AoE rộng", tier: "S", best: true, desc: "Gây địa chấn diện rộng quanh bản thân, sát thương cực cao và đánh trúng nhiều mục tiêu." },
+                { name: "Earth Power", cat: "Đặc biệt", power: 90, cd: "7.5s", range: "Tầm trung (AoE)", tier: "A", best: false, desc: "Làm nứt mặt đất dưới chân đối thủ từ xa, có 10% giảm Thủ Đặc Biệt." }
+            ],
+            Flying: [
+                { name: "Brave Bird", cat: "Vật lý", power: 120, cd: "9.5s", range: "Lao vào", tier: "S", best: true, desc: "Bổ nhào từ trên cao với tốc độ cực lớn, dồn sát thương mạnh nhất hệ Bay." },
+                { name: "Air Slash", cat: "Đặc biệt", power: 75, cd: "6s", range: "Tầm xa", tier: "A", best: false, desc: "Phóng lưỡi gió từ xa, có tỷ lệ làm khựng đòn của đối thủ." }
+            ],
+            Psychic: [
+                { name: "Psychic", cat: "Đặc biệt", power: 90, cd: "7s", range: "Tầm xa", tier: "S", best: true, desc: "Tác động sóng tâm linh trực tiếp lên mục tiêu, không cần đường đạn bay." },
+                { name: "Psyshock", cat: "Đặc biệt", power: 80, cd: "6.5s", range: "Tầm xa", tier: "A", best: false, desc: "Tạo sóng tâm linh nhưng tính sát thương theo Thủ Vật Lý của đối thủ." }
+            ],
+            Bug: [
+                { name: "Bug Buzz", cat: "Đặc biệt", power: 90, cd: "7s", range: "AoE sóng âm", tier: "S", best: true, desc: "Phát sóng âm rung động mạnh xung quanh, xuyên qua các chiêu phòng thủ cơ bản." },
+                { name: "X-Scissor", cat: "Vật lý", power: 80, cd: "5.5s", range: "Cận chiến", tier: "A", best: false, desc: "Chém hình chữ X cực nhanh, hồi chiêu ngắn." }
+            ],
+            Rock: [
+                { name: "Stone Edge", cat: "Vật lý", power: 100, cd: "8.5s", range: "Tầm trung", tier: "S", best: true, desc: "Triệu hồi các mũi đá nhọn đâm xuyên mục tiêu, tỷ lệ chí mạng cao." },
+                { name: "Rock Slide", cat: "Vật lý", power: 75, cd: "6.5s", range: "AoE vùng", tier: "A", best: false, desc: "Làm rơi mưa đá xuống khu vực chỉ định, dễ trúng nhiều mục tiêu." }
+            ],
+            Ghost: [
+                { name: "Shadow Ball", cat: "Đặc biệt", power: 80, cd: "6.5s", range: "Tầm xa", tier: "S", best: true, desc: "Bắn quả cầu bóng tối có độ ổn định cao nhất hệ Ma, 20% giảm Thủ Đặc Biệt." },
+                { name: "Shadow Claw", cat: "Vật lý", power: 70, cd: "5s", range: "Cận chiến", tier: "A", best: false, desc: "Cào bằng vuốt bóng tối tốc độ cao, dễ chí mạng." }
+            ],
+            Dragon: [
+                { name: "Dragon Claw", cat: "Vật lý", power: 80, cd: "6s", range: "Cận chiến", tier: "S", best: true, desc: "Chém mạnh bằng vuốt rồng, không bị tác dụng phụ, rất linh hoạt trong giao tranh." },
+                { name: "Draco Meteor", cat: "Đặc biệt", power: 130, cd: "12s", range: "AoE rộng", tier: "A", best: false, desc: "Triệu hồi thiên thạch rồng trút xuống chiến trường, sát thương tối thượng nhưng hồi chiêu lâu." }
+            ],
+            Dark: [
+                { name: "Crunch", cat: "Vật lý", power: 80, cd: "6s", range: "Cận chiến", tier: "S", best: true, desc: "Cắn xé mạnh mẽ, có 20% cơ hội giảm Thủ Vật Lý của mục tiêu." },
+                { name: "Dark Pulse", cat: "Đặc biệt", power: 80, cd: "6.5s", range: "Tầm trung (AoE)", tier: "A", best: false, desc: "Phóng xung năng lượng hắc ám lan tỏa xung quanh." }
+            ],
+            Steel: [
+                { name: "Iron Head", cat: "Vật lý", power: 80, cd: "6s", range: "Lao vào", tier: "S", best: true, desc: "Húc đầu thép cứng cáp, có 30% làm đối thủ khựng lại." },
+                { name: "Flash Cannon", cat: "Đặc biệt", power: 80, cd: "6.5s", range: "Tầm xa (Tia)", tier: "A", best: false, desc: "Bắn tia sáng kim loại chuẩn xác từ xa, khắc chế hệ Tiên." }
+            ],
+            Fairy: [
+                { name: "Moonblast", cat: "Đặc biệt", power: 95, cd: "7.5s", range: "Tầm xa", tier: "S", best: true, desc: "Mượn sức mạnh ánh trăng bắn đòn cầu vồng, 30% giảm Công Đặc Biệt của địch." },
+                { name: "Play Rough", cat: "Vật lý", power: 90, cd: "7s", range: "Cận chiến", tier: "A", best: false, desc: "Lao vào tấn công liên tiếp, có 10% giảm Công Vật Lý của mục tiêu." }
+            ],
+            Normal: [
+                { name: "Hyper Voice", cat: "Đặc biệt", power: 90, cd: "7s", range: "AoE hình nón", tier: "S", best: true, desc: "Hét sóng âm cường độ lớn phía trước, đánh trúng nhiều mục tiêu cùng lúc." },
+                { name: "Quick Attack", cat: "Vật lý", power: 40, cd: "3s", range: "Lao nhanh", tier: "A", best: false, desc: "Lao tới chớp nhoáng với thời gian hồi chiêu cực ngắn." }
+            ]
+        };
+
+        // Kho chiêu thức Tùy chỉnh (TM / Move Tutor) trong Pokémon Legends: Z-A
+        const TM_MOVES_DB = {
+            Universal: [
+                { tm: "TM01", name: "Protect", type: "Normal", cat: "Trạng thái", power: 0, cd: "12s", range: "Bản thân", desc: "Tạo khiên năng lượng chặn hoàn toàn 1 đòn đánh của đối thủ trong 1.5 giây." },
+                { tm: "TM02", name: "Substitute", type: "Normal", cat: "Trạng thái", power: 0, cd: "15s", range: "Bản thân", desc: "Hy sinh 25% HP để tạo hình nhân thế mạng hấp thụ sát thương." },
+                { tm: "TM08", name: "Hyper Beam", type: "Normal", cat: "Đặc biệt", power: 150, cd: "15s", range: "Tầm xa (Tia)", desc: "Bắn tia năng lượng hủy diệt cực đại, cần 2s đứng yên hồi sức sau khi bắn." },
+                { tm: "TM09", name: "Giga Impact", type: "Normal", cat: "Vật lý", power: 150, cd: "15s", range: "Lao vào", desc: "Lao vào húc với toàn bộ sức mạnh, cần thời gian hồi sức ngắn sau đòn đánh." }
+            ],
+            Fire: [
+                { tm: "TM35", name: "Flamethrower", type: "Fire", cat: "Đặc biệt", power: 90, cd: "7s", range: "Tầm xa (Tia)", desc: "Phun luồng lửa liên tục theo đường thẳng, 10% gây Bỏng." },
+                { tm: "TM38", name: "Fire Blast", type: "Fire", cat: "Đặc biệt", power: 110, cd: "10s", range: "Tầm xa (AoE)", desc: "Bắn ngọn lửa hình chữ Đại nổ lan diện rộng, sát thương cực cao." },
+                { tm: "TM43", name: "Flame Charge", type: "Fire", cat: "Vật lý", power: 50, cd: "5s", range: "Lao nhanh", desc: "Bọc lửa lao tới và tăng tốc độ di chuyển trong 6 giây." }
+            ],
+            Water: [
+                { tm: "TM55", name: "Scald", type: "Water", cat: "Đặc biệt", power: 80, cd: "7s", range: "Tầm xa", desc: "Phun nước sôi vào mục tiêu, có 30% cơ hội gây Bỏng." },
+                { tm: "TM95", name: "Surf", type: "Water", cat: "Đặc biệt", power: 90, cd: "7.5s", range: "AoE rộng", desc: "Tạo cơn sóng lớn quét sạch xung quanh bản thân." },
+                { tm: "TM98", name: "Waterfall", type: "Water", cat: "Vật lý", power: 80, cd: "6.5s", range: "Lao vào", desc: "Lao vào như thác đổ, có 20% làm đối thủ khựng đòn." }
+            ],
+            Grass: [
+                { tm: "TM22", name: "Solar Beam", type: "Grass", cat: "Đặc biệt", power: 120, cd: "11s", range: "Tầm xa (Tia)", desc: "Tụ năng lượng mặt trời 1.5s rồi bắn tia laser xanh hủy diệt." },
+                { tm: "TM53", name: "Energy Ball", type: "Grass", cat: "Đặc biệt", power: 90, cd: "7s", range: "Tầm xa", desc: "Bắn quả cầu năng lượng tự nhiên, 10% giảm Thủ Đặc Biệt." },
+                { tm: "TM86", name: "Grass Knot", type: "Grass", cat: "Đặc biệt", power: 75, cd: "6s", range: "Tầm trung", desc: "Trói chân mục tiêu bằng dây leo, sát thương tăng theo trọng lượng địch." }
+            ],
+            Electric: [
+                { tm: "TM24", name: "Thunderbolt", type: "Electric", cat: "Đặc biệt", power: 90, cd: "7s", range: "Tầm xa", desc: "Giáng tia sét tức thời, gần như không thể né, 10% gây Tê liệt." },
+                { tm: "TM72", name: "Volt Switch", type: "Electric", cat: "Đặc biệt", power: 70, cd: "6s", range: "Tầm xa + Rút lui", desc: "Bắn tia điện rồi lùi lại giữ khoảng cách an toàn." },
+                { tm: "TM93", name: "Wild Charge", type: "Electric", cat: "Vật lý", power: 90, cd: "7s", range: "Lao vào", desc: "Tích điện lao vào húc mục tiêu, gây sát thương vật lý cao." }
+            ],
+            Ice: [
+                { tm: "TM13", name: "Ice Beam", type: "Ice", cat: "Đặc biệt", power: 90, cd: "7s", range: "Tầm xa (Tia)", desc: "Bắn tia băng giá chuẩn xác, khắc chế cực mạnh hệ Rồng và Bay." },
+                { tm: "TM14", name: "Blizzard", type: "Ice", cat: "Đặc biệt", power: 110, cd: "10.5s", range: "AoE rộng", desc: "Gọi bão tuyết quét qua vùng rộng lớn, 10% gây Đóng băng." }
+            ],
+            Fighting: [
+                { tm: "TM52", name: "Focus Blast", type: "Fighting", cat: "Đặc biệt", power: 120, cd: "10s", range: "Tầm xa", desc: "Nén khí công thành quả cầu năng lượng khổng lồ bắn về phía trước." },
+                { tm: "TM81", name: "Close Combat", type: "Fighting", cat: "Vật lý", power: 120, cd: "9s", range: "Cận chiến", desc: "Tung liên hoàn cước cận chiến sát thương khổng lồ." },
+                { tm: "TM04", name: "Bulk Up", type: "Fighting", cat: "Trạng thái", power: 0, cd: "10s", range: "Bản thân", desc: "Gồng cơ bắp tăng Công Vật Lý và Thủ Vật Lý trong 12 giây." }
+            ],
+            Poison: [
+                { tm: "TM36", name: "Sludge Bomb", type: "Poison", cat: "Đặc biệt", power: 90, cd: "7s", range: "Tầm xa (AoE)", desc: "Ném bom bùn độc nổ lan, 30% gây Trúng độc." },
+                { tm: "TM84", name: "Poison Jab", type: "Poison", cat: "Vật lý", power: 80, cd: "6s", range: "Cận chiến", desc: "Đâm nhanh bằng gai độc, hồi chiêu ngắn." }
+            ],
+            Ground: [
+                { tm: "TM26", name: "Earthquake", type: "Ground", cat: "Vật lý", power: 100, cd: "8.5s", range: "AoE rộng", desc: "Gây địa chấn diện rộng quanh bản thân, sát thương cực cao." },
+                { tm: "TM78", name: "Bulldoze", type: "Ground", cat: "Vật lý", power: 60, cd: "5.5s", range: "AoE vùng", desc: "Dậm đất làm giảm tốc độ di chuyển của tất cả kẻ địch xung quanh." }
+            ],
+            Flying: [
+                { tm: "TM40", name: "Aerial Ace", type: "Flying", cat: "Vật lý", power: 60, cd: "4.5s", range: "Lao nhanh", desc: "Chém chớp nhoáng không thể trượt, rất tốt để bắt bài né đòn." },
+                { tm: "TM88", name: "Hurricane", type: "Flying", cat: "Đặc biệt", power: 110, cd: "10s", range: "AoE rộng", desc: "Tạo cơn lốc xoáy lớn cuốn bay mục tiêu, 30% gây Hoang mang." }
+            ],
+            Psychic: [
+                { tm: "TM29", name: "Psychic", type: "Psychic", cat: "Đặc biệt", power: 90, cd: "7s", range: "Tầm xa", desc: "Tác động sóng tâm linh trực tiếp lên mục tiêu." },
+                { tm: "TM04", name: "Calm Mind", type: "Psychic", cat: "Trạng thái", power: 0, cd: "10s", range: "Bản thân", desc: "Tập trung tinh thần tăng Công Đặc Biệt và Thủ Đặc Biệt trong 12 giây." }
+            ],
+            Bug: [
+                { tm: "TM81", name: "X-Scissor", type: "Bug", cat: "Vật lý", power: 80, cd: "5.5s", range: "Cận chiến", desc: "Chém hình chữ X cực nhanh, hồi chiêu ngắn." },
+                { tm: "TM89", name: "U-turn", type: "Bug", cat: "Vật lý", power: 70, cd: "6s", range: "Lao + Rút lui", desc: "Tấn công nhanh rồi lùi lại, giúp đổi Pokémon an toàn." }
+            ],
+            Rock: [
+                { tm: "TM71", name: "Stone Edge", type: "Rock", cat: "Vật lý", power: 100, cd: "8.5s", range: "Tầm trung", desc: "Triệu hồi các mũi đá nhọn đâm xuyên mục tiêu, tỷ lệ chí mạng cao." },
+                { tm: "TM80", name: "Rock Slide", type: "Rock", cat: "Vật lý", power: 75, cd: "6.5s", range: "AoE vùng", desc: "Làm rơi mưa đá xuống khu vực chỉ định." }
+            ],
+            Ghost: [
+                { tm: "TM30", name: "Shadow Ball", type: "Ghost", cat: "Đặc biệt", power: 80, cd: "6.5s", range: "Tầm xa", desc: "Bắn quả cầu bóng tối ổn định, 20% giảm Thủ Đặc Biệt." },
+                { tm: "TM65", name: "Shadow Claw", type: "Ghost", cat: "Vật lý", power: 70, cd: "5s", range: "Cận chiến", desc: "Cào bằng vuốt bóng tối tốc độ cao." }
+            ],
+            Dragon: [
+                { tm: "TM02", name: "Dragon Claw", type: "Dragon", cat: "Vật lý", power: 80, cd: "6s", range: "Cận chiến", desc: "Chém mạnh bằng vuốt rồng, rất linh hoạt." },
+                { tm: "TM59", name: "Dragon Pulse", type: "Dragon", cat: "Đặc biệt", power: 85, cd: "7s", range: "Tầm xa", desc: "Phóng sóng năng lượng rồng hình cầu từ xa." }
+            ],
+            Dark: [
+                { tm: "TM97", name: "Dark Pulse", type: "Dark", cat: "Đặc biệt", power: 80, cd: "6.5s", range: "Tầm trung (AoE)", desc: "Phóng xung năng lượng hắc ám lan tỏa xung quanh." },
+                { tm: "TM66", name: "Payback", type: "Dark", cat: "Vật lý", power: 50, cd: "5.5s", range: "Cận chiến", desc: "Sát thương tăng gấp đôi nếu tung ra ngay sau khi bị địch đánh trúng." }
+            ],
+            Steel: [
+                { tm: "TM91", name: "Flash Cannon", type: "Steel", cat: "Đặc biệt", power: 80, cd: "6.5s", range: "Tầm xa (Tia)", desc: "Bắn tia sáng kim loại chuẩn xác từ xa, khắc chế hệ Tiên." },
+                { tm: "TM74", name: "Gyro Ball", type: "Steel", cat: "Vật lý", power: 85, cd: "6.5s", range: "Lao vào", desc: "Xoay tròn lao vào mục tiêu, càng nặng sát thương càng cao." }
+            ],
+            Fairy: [
+                { tm: "TM99", name: "Dazzling Gleam", type: "Fairy", cat: "Đặc biệt", power: 80, cd: "7s", range: "AoE rộng", desc: "Phát ra luồng sáng chói lòa gây sát thương cho mọi kẻ địch xung quanh." },
+                { tm: "TM87", name: "Draining Kiss", type: "Fairy", cat: "Đặc biệt", power: 50, cd: "5.5s", range: "Cận chiến", desc: "Hút 75% lượng sát thương gây ra để hồi phục HP." }
+            ],
+            Normal: [
+                { tm: "TM75", name: "Swords Dance", type: "Normal", cat: "Trạng thái", power: 0, cd: "10s", range: "Bản thân", desc: "Múa kiếm tăng mạnh Công Vật Lý trong 12 giây." },
+                { tm: "TM10", name: "Work Up", type: "Normal", cat: "Trạng thái", power: 0, cd: "9s", range: "Bản thân", desc: "Khích lệ bản thân tăng cả Công Vật Lý và Công Đặc Biệt." }
+            ]
+        };
+
+        // =========================================================================
+        // 3. DỮ LIỆU POKÉMON (230 POKÉDEX LUMIOSE + DLC MEGA DIMENSION + MEGA)
+        // =========================================================================
+        const NAT_ID_BY_NAME = {
+            "Chikorita": 152, "Bayleef": 153, "Meganium": 154, "Tepig": 498, "Pignite": 499, "Emboar": 500,
+            "Totodile": 158, "Croconaw": 159, "Feraligatr": 160, "Fletchling": 661, "Fletchinder": 662, "Talonflame": 663,
+            "Bunnelby": 659, "Diggersby": 660, "Scatterbug": 664, "Spewpa": 665, "Vivillon": 666,
+            "Weedle": 13, "Kakuna": 14, "Beedrill": 15, "Pidgey": 16, "Pidgeotto": 17, "Pidgeot": 18,
+            "Mareep": 179, "Flaaffy": 180, "Ampharos": 181, "Patrat": 504, "Watchog": 505,
+            "Budew": 406, "Roselia": 315, "Roserade": 407, "Magikarp": 129, "Gyarados": 130,
+            "Binacle": 688, "Barbaracle": 689, "Staryu": 120, "Starmie": 121,
+            "Flabébé": 669, "Floette": 670, "Florges": 671, "Skiddo": 672, "Gogoat": 673,
+            "Espurr": 677, "Meowstic": 678, "Litleo": 667, "Pyroar": 668, "Pancham": 674, "Pangoro": 675,
+            "Trubbish": 568, "Garbodor": 569, "Dedenne": 702, "Pichu": 172, "Pikachu": 25, "Raichu": 26,
+            "Cleffa": 173, "Clefairy": 35, "Clefable": 36, "Spinarak": 167, "Ariados": 168,
+            "Ekans": 23, "Arbok": 24, "Abra": 63, "Kadabra": 64, "Alakazam": 65,
+            "Gastly": 92, "Haunter": 93, "Gengar": 94, "Venipede": 543, "Whirlipede": 544, "Scolipede": 545,
+            "Honedge": 679, "Doublade": 680, "Aegislash": 681, "Bellsprout": 69, "Weepinbell": 70, "Victreebel": 71,
+            "Pansage": 511, "Simisage": 512, "Pansear": 513, "Simisear": 514, "Panpour": 515, "Simipour": 516,
+            "Meditite": 307, "Medicham": 308, "Electrike": 309, "Manectric": 310,
+            "Ralts": 280, "Kirlia": 281, "Gardevoir": 282, "Gallade": 475, "Houndour": 228, "Houndoom": 229,
+            "Swablu": 333, "Altaria": 334, "Audino": 531, "Spritzee": 682, "Aromatisse": 683,
+            "Swirlix": 684, "Slurpuff": 685, "Eevee": 133, "Vaporeon": 134, "Jolteon": 135, "Flareon": 136,
+            "Espeon": 196, "Umbreon": 197, "Leafeon": 470, "Glaceon": 471, "Sylveon": 700,
+            "Buneary": 427, "Lopunny": 428, "Shuppet": 353, "Banette": 354,
+            "Vanillite": 582, "Vanillish": 583, "Vanilluxe": 584, "Numel": 322, "Camerupt": 323,
+            "Hippopotas": 449, "Hippowdon": 450, "Drilbur": 529, "Excadrill": 530,
+            "Sandile": 551, "Krokorok": 552, "Krookodile": 553, "Machop": 66, "Machoke": 67, "Machamp": 68,
+            "Gible": 443, "Gabite": 444, "Garchomp": 445, "Carbink": 703, "Sableye": 302, "Mawile": 303,
+            "Absol": 359, "Riolu": 447, "Lucario": 448, "Slowpoke": 79, "Slowbro": 80, "Slowking": 199,
+            "Carvanha": 318, "Sharpedo": 319, "Tynamo": 602, "Eelektrik": 603, "Eelektross": 604,
+            "Dratini": 147, "Dragonair": 148, "Dragonite": 149, "Bulbasaur": 1, "Ivysaur": 2, "Venusaur": 3,
+            "Charmander": 4, "Charmeleon": 5, "Charizard": 6, "Squirtle": 7, "Wartortle": 8, "Blastoise": 9,
+            "Stunfisk": 618, "Furfrou": 676, "Inkay": 686, "Malamar": 687, "Skrelp": 690, "Dragalge": 691,
+            "Clauncher": 692, "Clawitzer": 693, "Goomy": 704, "Sliggoo": 705, "Goodra": 706,
+            "Delibird": 225, "Snorunt": 361, "Glalie": 362, "Froslass": 478, "Snover": 459, "Abomasnow": 460,
+            "Bergmite": 712, "Avalugg": 713, "Scyther": 123, "Scizor": 212, "Pinsir": 127, "Heracross": 214,
+            "Emolga": 587, "Hawlucha": 701, "Phantump": 708, "Trevenant": 709, "Scraggy": 559, "Scrafty": 560,
+            "Noibat": 714, "Noivern": 715, "Klefki": 707, "Litwick": 607, "Lampent": 608, "Chandelure": 609,
+            "Aerodactyl": 142, "Tyrunt": 696, "Tyrantrum": 697, "Amaura": 698, "Aurorus": 699,
+            "Onix": 95, "Steelix": 208, "Aron": 304, "Lairon": 305, "Aggron": 306,
+            "Helioptile": 694, "Heliolisk": 695, "Pumpkaboo": 710, "Gourgeist": 711,
+            "Larvitar": 246, "Pupitar": 247, "Tyranitar": 248, "Froakie": 656, "Frogadier": 657, "Greninja": 658,
+            "Falinks": 870, "Chespin": 650, "Quilladin": 651, "Chesnaught": 652,
+            "Skarmory": 227, "Fennekin": 653, "Braixen": 654, "Delphox": 655,
+            "Bagon": 371, "Shelgon": 372, "Salamence": 373, "Kangaskhan": 115, "Drampa": 780,
+            "Beldum": 374, "Metang": 375, "Metagross": 376, "Xerneas": 716, "Yveltal": 717, "Zygarde": 718,
+            "Diancie": 719, "Mewtwo": 150, "Rayquaza": 384, "Latias": 380, "Latios": 381,
+            "Heatran": 485, "Darkrai": 491, "Hoopa": 720, "Zeraora": 807,
+            "Frigibax": 996, "Arctibax": 997, "Baxcalibur": 998, "Tinkatink": 957, "Tinkatuff": 958, "Tinkaton": 959,
+            "Glimmet": 969, "Glimmora": 970, "Flamigo": 973, "Cyclizar": 967,
+            "Mega Meganium": 154, "Mega Emboar": 500, "Mega Feraligatr": 160, "Mega Beedrill": 15, "Mega Pidgeot": 18,
+            "Mega Ampharos": 181, "Mega Gyarados": 130, "Mega Barbaracle": 689, "Mega Starmie": 121,
+            "Mega Floette": 670, "Mega Pyroar": 668, "Mega Clefable": 36, "Mega Alakazam": 65,
+            "Mega Gengar": 94, "Mega Scolipede": 545, "Mega Victreebel": 71, "Mega Medicham": 308,
+            "Mega Manectric": 310, "Mega Gardevoir": 282, "Mega Gallade": 475, "Mega Houndoom": 229,
+            "Mega Altaria": 334, "Mega Audino": 531, "Mega Lopunny": 428, "Mega Banette": 354,
+            "Mega Camerupt": 323, "Mega Excadrill": 530, "Mega Garchomp": 445, "Mega Sableye": 302,
+            "Mega Mawile": 303, "Mega Absol": 359, "Mega Lucario": 448, "Mega Slowbro": 80,
+            "Mega Sharpedo": 319, "Mega Eelektross": 604, "Mega Dragonite": 149, "Mega Venusaur": 3,
+            "Mega Charizard X": 6, "Mega Charizard Y": 6, "Mega Blastoise": 9, "Mega Malamar": 687,
+            "Mega Dragalge": 691, "Mega Glalie": 362, "Mega Froslass": 478, "Mega Abomasnow": 460,
+            "Mega Scizor": 212, "Mega Pinsir": 127, "Mega Heracross": 214, "Mega Hawlucha": 701,
+            "Mega Scrafty": 560, "Mega Chandelure": 609, "Mega Aerodactyl": 142, "Mega Steelix": 208,
+            "Mega Aggron": 306, "Mega Tyranitar": 248, "Mega Greninja": 658, "Mega Falinks": 870,
+            "Mega Chesnaught": 652, "Mega Skarmory": 227, "Mega Delphox": 655, "Mega Salamence": 373,
+            "Mega Kangaskhan": 115, "Mega Drampa": 780, "Mega Metagross": 376, "Mega Zygarde": 718,
+            "Mega Diancie": 719, "Mega Mewtwo X": 150, "Mega Mewtwo Y": 150, "Mega Rayquaza": 384,
+            "Mega Raichu X": 26, "Mega Raichu Y": 26, "Mega Baxcalibur": 998, "Mega Heatran": 485,
+            "Mega Darkrai": 491, "Mega Zeraora": 807, "Mega Lucario Z": 448, "Mega Absol Z": 359,
+            "Mega Garchomp Z": 445, "Mega Glimmora": 970, "Mega Golurk": 623, "Mega Meowstic": 678
+        };
+
+        // Danh sách 230 loài Pokédex Lumiose đầy đủ theo thứ tự game (#001 - #230)
+        const BASE_230_RAW = [
+            ["001","Chikorita",["Grass"],"Chikorita → Bayleef (Lv.16) → Meganium (Lv.32)"],
+            ["002","Bayleef",["Grass"],"Chikorita → Bayleef (Lv.16) → Meganium (Lv.32)"],
+            ["003","Meganium",["Grass"],"Chikorita → Bayleef (Lv.16) → Meganium (Lv.32) → Mega Meganium"],
+            ["004","Tepig",["Fire"],"Tepig → Pignite (Lv.17) → Emboar (Lv.36)"],
+            ["005","Pignite",["Fire","Fighting"],"Tepig → Pignite (Lv.17) → Emboar (Lv.36)"],
+            ["006","Emboar",["Fire","Fighting"],"Tepig → Pignite (Lv.17) → Emboar (Lv.36) → Mega Emboar"],
+            ["007","Totodile",["Water"],"Totodile → Croconaw (Lv.18) → Feraligatr (Lv.30)"],
+            ["008","Croconaw",["Water"],"Totodile → Croconaw (Lv.18) → Feraligatr (Lv.30)"],
+            ["009","Feraligatr",["Water"],"Totodile → Croconaw (Lv.18) → Feraligatr (Lv.30) → Mega Feraligatr"],
+            ["010","Fletchling",["Normal","Flying"],"Fletchling → Fletchinder (Lv.17) → Talonflame (Lv.35)"],
+            ["011","Fletchinder",["Fire","Flying"],"Fletchling → Fletchinder (Lv.17) → Talonflame (Lv.35)"],
+            ["012","Talonflame",["Fire","Flying"],"Fletchling → Fletchinder (Lv.17) → Talonflame (Lv.35)"],
+            ["013","Bunnelby",["Normal"],"Bunnelby → Diggersby (Lv.20)"],
+            ["014","Diggersby",["Normal","Ground"],"Bunnelby → Diggersby (Lv.20)"],
+            ["015","Scatterbug",["Bug"],"Scatterbug → Spewpa (Lv.9) → Vivillon (Lv.12)"],
+            ["016","Spewpa",["Bug"],"Scatterbug → Spewpa (Lv.9) → Vivillon (Lv.12)"],
+            ["017","Vivillon",["Bug","Flying"],"Scatterbug → Spewpa (Lv.9) → Vivillon (Lv.12)"],
+            ["018","Weedle",["Bug","Poison"],"Weedle → Kakuna (Lv.7) → Beedrill (Lv.10)"],
+            ["019","Kakuna",["Bug","Poison"],"Weedle → Kakuna (Lv.7) → Beedrill (Lv.10)"],
+            ["020","Beedrill",["Bug","Poison"],"Weedle → Kakuna (Lv.7) → Beedrill (Lv.10) → Mega Beedrill"],
+            ["021","Pidgey",["Normal","Flying"],"Pidgey → Pidgeotto (Lv.18) → Pidgeot (Lv.36)"],
+            ["022","Pidgeotto",["Normal","Flying"],"Pidgey → Pidgeotto (Lv.18) → Pidgeot (Lv.36)"],
+            ["023","Pidgeot",["Normal","Flying"],"Pidgey → Pidgeotto (Lv.18) → Pidgeot (Lv.36) → Mega Pidgeot"],
+            ["024","Mareep",["Electric"],"Mareep → Flaaffy (Lv.15) → Ampharos (Lv.30)"],
+            ["025","Flaaffy",["Electric"],"Mareep → Flaaffy (Lv.15) → Ampharos (Lv.30)"],
+            ["026","Ampharos",["Electric"],"Mareep → Flaaffy (Lv.15) → Ampharos (Lv.30) → Mega Ampharos"],
+            ["027","Patrat",["Normal"],"Patrat → Watchog (Lv.20)"],
+            ["028","Watchog",["Normal"],"Patrat → Watchog (Lv.20)"],
+            ["029","Budew",["Grass","Poison"],"Budew → Roselia (Thân thiện ngày) → Roserade (Shiny Stone)"],
+            ["030","Roselia",["Grass","Poison"],"Budew → Roselia → Roserade (Shiny Stone)"],
+            ["031","Roserade",["Grass","Poison"],"Budew → Roselia → Roserade (Shiny Stone)"],
+            ["032","Magikarp",["Water"],"Magikarp → Gyarados (Lv.20)"],
+            ["033","Gyarados",["Water","Flying"],"Magikarp → Gyarados (Lv.20) → Mega Gyarados"],
+            ["034","Binacle",["Rock","Water"],"Binacle → Barbaracle (Lv.39)"],
+            ["035","Barbaracle",["Rock","Water"],"Binacle → Barbaracle (Lv.39) → Mega Barbaracle"],
+            ["036","Staryu",["Water"],"Staryu → Starmie (Water Stone)"],
+            ["037","Starmie",["Water","Psychic"],"Staryu → Starmie (Water Stone) → Mega Starmie"],
+            ["038","Flabébé",["Fairy"],"Flabébé → Floette (Lv.19) → Florges (Shiny Stone)"],
+            ["039","Floette",["Fairy"],"Flabébé → Floette (Lv.19) → Florges (Shiny Stone) / Mega Floette"],
+            ["040","Florges",["Fairy"],"Flabébé → Floette (Lv.19) → Florges (Shiny Stone)"],
+            ["041","Skiddo",["Grass"],"Skiddo → Gogoat (Lv.32)"],
+            ["042","Gogoat",["Grass"],"Skiddo → Gogoat (Lv.32)"],
+            ["043","Espurr",["Psychic"],"Espurr → Meowstic (Lv.25)"],
+            ["044","Meowstic",["Psychic"],"Espurr → Meowstic (Lv.25) → Mega Meowstic"],
+            ["045","Litleo",["Fire","Normal"],"Litleo → Pyroar (Lv.35)"],
+            ["046","Pyroar",["Fire","Normal"],"Litleo → Pyroar (Lv.35) → Mega Pyroar"],
+            ["047","Pancham",["Fighting"],"Pancham → Pangoro (Lv.32 + Có hệ Bóng tối trong đội)"],
+            ["048","Pangoro",["Fighting","Dark"],"Pancham → Pangoro (Lv.32 + Có hệ Bóng tối trong đội)"],
+            ["049","Trubbish",["Poison"],"Trubbish → Garbodor (Lv.36)"],
+            ["050","Garbodor",["Poison"],"Trubbish → Garbodor (Lv.36)"],
+            ["051","Dedenne",["Electric","Fairy"],"Không tiến hóa"],
+            ["052","Pichu",["Electric"],"Pichu → Pikachu (Thân thiện) → Raichu (Thunder Stone)"],
+            ["053","Pikachu",["Electric"],"Pichu → Pikachu (Thân thiện) → Raichu (Thunder Stone)"],
+            ["054","Raichu",["Electric"],"Pichu → Pikachu → Raichu (Thunder Stone) → Mega Raichu X/Y"],
+            ["055","Cleffa",["Fairy"],"Cleffa → Clefairy (Thân thiện) → Clefable (Moon Stone)"],
+            ["056","Clefairy",["Fairy"],"Cleffa → Clefairy (Thân thiện) → Clefable (Moon Stone)"],
+            ["057","Clefable",["Fairy"],"Cleffa → Clefairy → Clefable (Moon Stone) → Mega Clefable"],
+            ["058","Spinarak",["Bug","Poison"],"Spinarak → Ariados (Lv.22)"],
+            ["059","Ariados",["Bug","Poison"],"Spinarak → Ariados (Lv.22)"],
+            ["060","Ekans",["Poison"],"Ekans → Arbok (Lv.22)"],
+            ["061","Arbok",["Poison"],"Ekans → Arbok (Lv.22)"],
+            ["062","Abra",["Psychic"],"Abra → Kadabra (Lv.16) → Alakazam (Trao đổi)"],
+            ["063","Kadabra",["Psychic"],"Abra → Kadabra (Lv.16) → Alakazam (Trao đổi)"],
+            ["064","Alakazam",["Psychic"],"Abra → Kadabra → Alakazam → Mega Alakazam"],
+            ["065","Gastly",["Ghost","Poison"],"Gastly → Haunter (Lv.25) → Gengar (Trao đổi)"],
+            ["066","Haunter",["Ghost","Poison"],"Gastly → Haunter (Lv.25) → Gengar (Trao đổi)"],
+            ["067","Gengar",["Ghost","Poison"],"Gastly → Haunter → Gengar → Mega Gengar"],
+            ["068","Venipede",["Bug","Poison"],"Venipede → Whirlipede (Lv.22) → Scolipede (Lv.30)"],
+            ["069","Whirlipede",["Bug","Poison"],"Venipede → Whirlipede (Lv.22) → Scolipede (Lv.30)"],
+            ["070","Scolipede",["Bug","Poison"],"Venipede → Whirlipede → Scolipede → Mega Scolipede"],
+            ["071","Honedge",["Steel","Ghost"],"Honedge → Doublade (Lv.35) → Aegislash (Dusk Stone)"],
+            ["072","Doublade",["Steel","Ghost"],"Honedge → Doublade (Lv.35) → Aegislash (Dusk Stone)"],
+            ["073","Aegislash",["Steel","Ghost"],"Honedge → Doublade (Lv.35) → Aegislash (Dusk Stone)"],
+            ["074","Bellsprout",["Grass","Poison"],"Bellsprout → Weepinbell (Lv.21) → Victreebel (Leaf Stone)"],
+            ["075","Weepinbell",["Grass","Poison"],"Bellsprout → Weepinbell (Lv.21) → Victreebel (Leaf Stone)"],
+            ["076","Victreebel",["Grass","Poison"],"Bellsprout → Weepinbell → Victreebel → Mega Victreebel"],
+            ["077","Pansage",["Grass"],"Pansage → Simisage (Leaf Stone)"],
+            ["078","Simisage",["Grass"],"Pansage → Simisage (Leaf Stone)"],
+            ["079","Pansear",["Fire"],"Pansear → Simisear (Fire Stone)"],
+            ["080","Simisear",["Fire"],"Pansear → Simisear (Fire Stone)"],
+            ["081","Panpour",["Water"],"Panpour → Simipour (Water Stone)"],
+            ["082","Simipour",["Water"],"Panpour → Simipour (Water Stone)"],
+            ["083","Meditite",["Fighting","Psychic"],"Meditite → Medicham (Lv.37)"],
+            ["084","Medicham",["Fighting","Psychic"],"Meditite → Medicham (Lv.37) → Mega Medicham"],
+            ["085","Electrike",["Electric"],"Electrike → Manectric (Lv.26)"],
+            ["086","Manectric",["Electric"],"Electrike → Manectric (Lv.26) → Mega Manectric"],
+            ["087","Ralts",["Psychic","Fairy"],"Ralts → Kirlia (Lv.20) → Gardevoir (Lv.30) / Gallade (Dawn Stone)"],
+            ["088","Kirlia",["Psychic","Fairy"],"Ralts → Kirlia (Lv.20) → Gardevoir / Gallade"],
+            ["089","Gardevoir",["Psychic","Fairy"],"Ralts → Kirlia → Gardevoir → Mega Gardevoir"],
+            ["090","Gallade",["Psychic","Fighting"],"Ralts → Kirlia → Gallade (Dawn Stone) → Mega Gallade"],
+            ["091","Houndour",["Dark","Fire"],"Houndour → Houndoom (Lv.24)"],
+            ["092","Houndoom",["Dark","Fire"],"Houndour → Houndoom (Lv.24) → Mega Houndoom"],
+            ["093","Swablu",["Normal","Flying"],"Swablu → Altaria (Lv.35)"],
+            ["094","Altaria",["Dragon","Flying"],"Swablu → Altaria (Lv.35) → Mega Altaria"],
+            ["095","Audino",["Normal"],"Audino → Mega Audino"],
+            ["096","Spritzee",["Fairy"],"Spritzee → Aromatisse (Trao đổi giữ Sachet)"],
+            ["097","Aromatisse",["Fairy"],"Spritzee → Aromatisse (Trao đổi giữ Sachet)"],
+            ["098","Swirlix",["Fairy"],"Swirlix → Slurpuff (Trao đổi giữ Whipped Dream)"],
+            ["099","Slurpuff",["Fairy"],"Swirlix → Slurpuff (Trao đổi giữ Whipped Dream)"],
+            ["100","Eevee",["Normal"],"Eevee → 8 dạng tiến hóa (Đá nguyên tố / Thân thiện)"],
+            ["101","Vaporeon",["Water"],"Eevee → Vaporeon (Water Stone)"],
+            ["102","Jolteon",["Electric"],"Eevee → Jolteon (Thunder Stone)"],
+            ["103","Flareon",["Fire"],"Eevee → Flareon (Fire Stone)"],
+            ["104","Espeon",["Psychic"],"Eevee → Espeon (Thân thiện ban ngày)"],
+            ["105","Umbreon",["Dark"],"Eevee → Umbreon (Thân thiện ban đêm)"],
+            ["106","Leafeon",["Grass"],"Eevee → Leafeon (Leaf Stone)"],
+            ["107","Glaceon",["Ice"],"Eevee → Glaceon (Ice Stone)"],
+            ["108","Sylveon",["Fairy"],"Eevee → Sylveon (Thân thiện + Chiêu hệ Tiên)"],
+            ["109","Buneary",["Normal"],"Buneary → Lopunny (Thân thiện)"],
+            ["110","Lopunny",["Normal"],"Buneary → Lopunny (Thân thiện) → Mega Lopunny"],
+            ["111","Shuppet",["Ghost"],"Shuppet → Banette (Lv.37)"],
+            ["112","Banette",["Ghost"],"Shuppet → Banette (Lv.37) → Mega Banette"],
+            ["113","Vanillite",["Ice"],"Vanillite → Vanillish (Lv.35) → Vanilluxe (Lv.47)"],
+            ["114","Vanillish",["Ice"],"Vanillite → Vanillish (Lv.35) → Vanilluxe (Lv.47)"],
+            ["115","Vanilluxe",["Ice"],"Vanillite → Vanillish (Lv.35) → Vanilluxe (Lv.47)"],
+            ["116","Numel",["Fire","Ground"],"Numel → Camerupt (Lv.33)"],
+            ["117","Camerupt",["Fire","Ground"],"Numel → Camerupt (Lv.33) → Mega Camerupt"],
+            ["118","Hippopotas",["Ground"],"Hippopotas → Hippowdon (Lv.34)"],
+            ["119","Hippowdon",["Ground"],"Hippopotas → Hippowdon (Lv.34)"],
+            ["120","Drilbur",["Ground"],"Drilbur → Excadrill (Lv.31)"],
+            ["121","Excadrill",["Ground","Steel"],"Drilbur → Excadrill (Lv.31) → Mega Excadrill"],
+            ["122","Sandile",["Ground","Dark"],"Sandile → Krokorok (Lv.29) → Krookodile (Lv.40)"],
+            ["123","Krokorok",["Ground","Dark"],"Sandile → Krokorok (Lv.29) → Krookodile (Lv.40)"],
+            ["124","Krookodile",["Ground","Dark"],"Sandile → Krokorok (Lv.29) → Krookodile (Lv.40)"],
+            ["125","Machop",["Fighting"],"Machop → Machoke (Lv.28) → Machamp (Trao đổi)"],
+            ["126","Machoke",["Fighting"],"Machop → Machoke (Lv.28) → Machamp (Trao đổi)"],
+            ["127","Machamp",["Fighting"],"Machop → Machoke (Lv.28) → Machamp (Trao đổi)"],
+            ["128","Gible",["Dragon","Ground"],"Gible → Gabite (Lv.24) → Garchomp (Lv.48)"],
+            ["129","Gabite",["Dragon","Ground"],"Gible → Gabite (Lv.24) → Garchomp (Lv.48)"],
+            ["130","Garchomp",["Dragon","Ground"],"Gible → Gabite → Garchomp → Mega Garchomp / Z"],
+            ["131","Carbink",["Rock","Fairy"],"Không tiến hóa"],
+            ["132","Sableye",["Dark","Ghost"],"Sableye → Mega Sableye"],
+            ["133","Mawile",["Steel","Fairy"],"Mawile → Mega Mawile"],
+            ["134","Absol",["Dark"],"Absol → Mega Absol / Mega Absol Z"],
+            ["135","Riolu",["Fighting"],"Riolu → Lucario (Thân thiện ban ngày)"],
+            ["136","Lucario",["Fighting","Steel"],"Riolu → Lucario → Mega Lucario / Mega Lucario Z"],
+            ["137","Slowpoke",["Water","Psychic"],"Slowpoke → Slowbro (Lv.37) / Slowking (Trao đổi King's Rock)"],
+            ["138","Slowbro",["Water","Psychic"],"Slowpoke → Slowbro (Lv.37) → Mega Slowbro"],
+            ["139","Slowking",["Water","Psychic"],"Slowpoke → Slowking (Trao đổi giữ King's Rock)"],
+            ["140","Carvanha",["Water","Dark"],"Carvanha → Sharpedo (Lv.30)"],
+            ["141","Sharpedo",["Water","Dark"],"Carvanha → Sharpedo (Lv.30) → Mega Sharpedo"],
+            ["142","Tynamo",["Electric"],"Tynamo → Eelektrik (Lv.39) → Eelektross (Thunder Stone)"],
+            ["143","Eelektrik",["Electric"],"Tynamo → Eelektrik (Lv.39) → Eelektross (Thunder Stone)"],
+            ["144","Eelektross",["Electric"],"Tynamo → Eelektrik → Eelektross → Mega Eelektross"],
+            ["145","Dratini",["Dragon"],"Dratini → Dragonair (Lv.30) → Dragonite (Lv.55)"],
+            ["146","Dragonair",["Dragon"],"Dratini → Dragonair (Lv.30) → Dragonite (Lv.55)"],
+            ["147","Dragonite",["Dragon","Flying"],"Dratini → Dragonair → Dragonite → Mega Dragonite"],
+            ["148","Bulbasaur",["Grass","Poison"],"Bulbasaur → Ivysaur (Lv.16) → Venusaur (Lv.32)"],
+            ["149","Ivysaur",["Grass","Poison"],"Bulbasaur → Ivysaur (Lv.16) → Venusaur (Lv.32)"],
+            ["150","Venusaur",["Grass","Poison"],"Bulbasaur → Ivysaur → Venusaur → Mega Venusaur"],
+            ["151","Charmander",["Fire"],"Charmander → Charmeleon (Lv.16) → Charizard (Lv.36)"],
+            ["152","Charmeleon",["Fire"],"Charmander → Charmeleon (Lv.16) → Charizard (Lv.36)"],
+            ["153","Charizard",["Fire","Flying"],"Charmander → Charmeleon → Charizard → Mega Charizard X/Y"],
+            ["154","Squirtle",["Water"],"Squirtle → Wartortle (Lv.16) → Blastoise (Lv.36)"],
+            ["155","Wartortle",["Water"],"Squirtle → Wartortle (Lv.16) → Blastoise (Lv.36)"],
+            ["156","Blastoise",["Water"],"Squirtle → Wartortle → Blastoise → Mega Blastoise"],
+            ["157","Stunfisk",["Ground","Electric"],"Không tiến hóa"],
+            ["158","Furfrou",["Normal"],"Không tiến hóa (Có nhiều kiểu cắt tỉa lông)"],
+            ["159","Inkay",["Dark","Psychic"],"Inkay → Malamar (Lv.30 + Lật ngược máy Switch)"],
+            ["160","Malamar",["Dark","Psychic"],"Inkay → Malamar (Lv.30) → Mega Malamar"],
+            ["161","Skrelp",["Poison","Water"],"Skrelp → Dragalge (Lv.48)"],
+            ["162","Dragalge",["Poison","Dragon"],"Skrelp → Dragalge (Lv.48) → Mega Dragalge"],
+            ["163","Clauncher",["Water"],"Clauncher → Clawitzer (Lv.37)"],
+            ["164","Clawitzer",["Water"],"Clauncher → Clawitzer (Lv.37)"],
+            ["165","Goomy",["Dragon"],"Goomy → Sliggoo (Lv.40) → Goodra (Lv.50 trời mưa)"],
+            ["166","Sliggoo",["Dragon"],"Goomy → Sliggoo (Lv.40) → Goodra (Lv.50 trời mưa)"],
+            ["167","Goodra",["Dragon"],"Goomy → Sliggoo (Lv.40) → Goodra (Lv.50 trời mưa)"],
+            ["168","Delibird",["Ice","Flying"],"Không tiến hóa"],
+            ["169","Snorunt",["Ice"],"Snorunt → Glalie (Lv.42) / Froslass (Dawn Stone - Nữ)"],
+            ["170","Glalie",["Ice"],"Snorunt → Glalie (Lv.42) → Mega Glalie"],
+            ["171","Froslass",["Ice","Ghost"],"Snorunt → Froslass (Dawn Stone) → Mega Froslass"],
+            ["172","Snover",["Grass","Ice"],"Snover → Abomasnow (Lv.40)"],
+            ["173","Abomasnow",["Grass","Ice"],"Snover → Abomasnow (Lv.40) → Mega Abomasnow"],
+            ["174","Bergmite",["Ice"],"Bergmite → Avalugg (Lv.37)"],
+            ["175","Avalugg",["Ice"],"Bergmite → Avalugg (Lv.37)"],
+            ["176","Scyther",["Bug","Flying"],"Scyther → Scizor (Trao đổi giữ Metal Coat)"],
+            ["177","Scizor",["Bug","Steel"],"Scyther → Scizor → Mega Scizor"],
+            ["178","Pinsir",["Bug"],"Pinsir → Mega Pinsir"],
+            ["179","Heracross",["Bug","Fighting"],"Heracross → Mega Heracross"],
+            ["180","Emolga",["Electric","Flying"],"Không tiến hóa"],
+            ["181","Hawlucha",["Fighting","Flying"],"Hawlucha → Mega Hawlucha"],
+            ["182","Phantump",["Ghost","Grass"],"Phantump → Trevenant (Trao đổi)"],
+            ["183","Trevenant",["Ghost","Grass"],"Phantump → Trevenant (Trao đổi)"],
+            ["184","Scraggy",["Dark","Fighting"],"Scraggy → Scrafty (Lv.39)"],
+            ["185","Scrafty",["Dark","Fighting"],"Scraggy → Scrafty (Lv.39) → Mega Scrafty"],
+            ["186","Noibat",["Flying","Dragon"],"Noibat → Noivern (Lv.48)"],
+            ["187","Noivern",["Flying","Dragon"],"Noibat → Noivern (Lv.48)"],
+            ["188","Klefki",["Steel","Fairy"],"Không tiến hóa"],
+            ["189","Litwick",["Ghost","Fire"],"Litwick → Lampent (Lv.41) → Chandelure (Dusk Stone)"],
+            ["190","Lampent",["Ghost","Fire"],"Litwick → Lampent (Lv.41) → Chandelure (Dusk Stone)"],
+            ["191","Chandelure",["Ghost","Fire"],"Litwick → Lampent → Chandelure → Mega Chandelure"],
+            ["192","Aerodactyl",["Rock","Flying"],"Aerodactyl → Mega Aerodactyl"],
+            ["193","Tyrunt",["Rock","Dragon"],"Tyrunt → Tyrantrum (Lv.39 ban ngày)"],
+            ["194","Tyrantrum",["Rock","Dragon"],"Tyrunt → Tyrantrum (Lv.39 ban ngày)"],
+            ["195","Amaura",["Rock","Ice"],"Amaura → Aurorus (Lv.39 ban đêm)"],
+            ["196","Aurorus",["Rock","Ice"],"Amaura → Aurorus (Lv.39 ban đêm)"],
+            ["197","Onix",["Rock","Ground"],"Onix → Steelix (Trao đổi giữ Metal Coat)"],
+            ["198","Steelix",["Steel","Ground"],"Onix → Steelix → Mega Steelix"],
+            ["199","Aron",["Steel","Rock"],"Aron → Lairon (Lv.32) → Aggron (Lv.42)"],
+            ["200","Lairon",["Steel","Rock"],"Aron → Lairon (Lv.32) → Aggron (Lv.42)"],
+            ["201","Aggron",["Steel","Rock"],"Aron → Lairon → Aggron → Mega Aggron"],
+            ["202","Helioptile",["Electric","Normal"],"Helioptile → Heliolisk (Sun Stone)"],
+            ["203","Heliolisk",["Electric","Normal"],"Helioptile → Heliolisk (Sun Stone)"],
+            ["204","Pumpkaboo",["Ghost","Grass"],"Pumpkaboo → Gourgeist (Trao đổi)"],
+            ["205","Gourgeist",["Ghost","Grass"],"Pumpkaboo → Gourgeist (Trao đổi)"],
+            ["206","Larvitar",["Rock","Ground"],"Larvitar → Pupitar (Lv.30) → Tyranitar (Lv.55)"],
+            ["207","Pupitar",["Rock","Ground"],"Larvitar → Pupitar (Lv.30) → Tyranitar (Lv.55)"],
+            ["208","Tyranitar",["Rock","Dark"],"Larvitar → Pupitar → Tyranitar → Mega Tyranitar"],
+            ["209","Froakie",["Water"],"Froakie → Frogadier (Lv.16) → Greninja (Lv.36)"],
+            ["210","Frogadier",["Water"],"Froakie → Frogadier (Lv.16) → Greninja (Lv.36)"],
+            ["211","Greninja",["Water","Dark"],"Froakie → Frogadier → Greninja → Mega Greninja"],
+            ["212","Falinks",["Fighting"],"Falinks → Mega Falinks"],
+            ["213","Chespin",["Grass"],"Chespin → Quilladin (Lv.16) → Chesnaught (Lv.36)"],
+            ["214","Quilladin",["Grass"],"Chespin → Quilladin (Lv.16) → Chesnaught (Lv.36)"],
+            ["215","Chesnaught",["Grass","Fighting"],"Chespin → Quilladin → Chesnaught → Mega Chesnaught"],
+            ["216","Skarmory",["Steel","Flying"],"Skarmory → Mega Skarmory"],
+            ["217","Fennekin",["Fire"],"Fennekin → Braixen (Lv.16) → Delphox (Lv.36)"],
+            ["218","Braixen",["Fire"],"Fennekin → Braixen (Lv.16) → Delphox (Lv.36)"],
+            ["219","Delphox",["Fire","Psychic"],"Fennekin → Braixen → Delphox → Mega Delphox"],
+            ["220","Bagon",["Dragon"],"Bagon → Shelgon (Lv.30) → Salamence (Lv.50)"],
+            ["221","Shelgon",["Dragon"],"Bagon → Shelgon (Lv.30) → Salamence (Lv.50)"],
+            ["222","Salamence",["Dragon","Flying"],"Bagon → Shelgon → Salamence → Mega Salamence"],
+            ["223","Kangaskhan",["Normal"],"Kangaskhan → Mega Kangaskhan"],
+            ["224","Drampa",["Normal","Dragon"],"Drampa → Mega Drampa"],
+            ["225","Beldum",["Steel","Psychic"],"Beldum → Metang (Lv.20) → Metagross (Lv.45)"],
+            ["226","Metang",["Steel","Psychic"],"Beldum → Metang (Lv.20) → Metagross (Lv.45)"],
+            ["227","Metagross",["Steel","Psychic"],"Beldum → Metang → Metagross → Mega Metagross"],
+            ["228","Xerneas",["Fairy"],"Huyền thoại Kalos (Không tiến hóa)"],
+            ["229","Yveltal",["Dark","Flying"],"Huyền thoại Kalos (Không tiến hóa)"],
+            ["230","Zygarde",["Dragon","Ground"],"Zygarde 10% / 50% / Complete Forme → Mega Zygarde"]
+        ];
+
+        const DLC_AND_MEGA_RAW = [
+            ["231", "Diancie", ["Rock","Fairy"], "Huyền thoại đặc biệt (Không tiến hóa) → Mega Diancie", "DLC"],
+            ["232", "Mewtwo", ["Psychic"], "Huyền thoại (Không tiến hóa) → Mega Mewtwo X / Y", "DLC"],
+            ["233", "Rayquaza", ["Dragon","Flying"], "Huyền thoại (Không tiến hóa) → Mega Rayquaza", "DLC"],
+            ["234", "Latias", ["Dragon","Psychic"], "Huyền thoại (Không tiến hóa) → Mega Latias", "DLC"],
+            ["235", "Latios", ["Dragon","Psychic"], "Huyền thoại (Không tiến hóa) → Mega Latios", "DLC"],
+            ["236", "Heatran", ["Fire","Steel"], "Huyền thoại (Không tiến hóa) → Mega Heatran", "DLC"],
+            ["237", "Darkrai", ["Dark"], "Huyền thoại (Không tiến hóa) → Mega Darkrai", "DLC"],
+            ["238", "Hoopa", ["Psychic","Ghost"], "Hoopa Confined ↔ Hoopa Unbound (Prison Bottle)", "DLC"],
+            ["239", "Zeraora", ["Electric"], "Huyền thoại (Không tiến hóa) → Mega Zeraora", "DLC"],
+            ["240", "Frigibax", ["Dragon","Ice"], "Frigibax → Arctibax (Lv.35) → Baxcalibur (Lv.54)", "DLC"],
+            ["241", "Arctibax", ["Dragon","Ice"], "Frigibax → Arctibax (Lv.35) → Baxcalibur (Lv.54)", "DLC"],
+            ["242", "Baxcalibur", ["Dragon","Ice"], "Frigibax → Arctibax → Baxcalibur → Mega Baxcalibur", "DLC"],
+            ["243", "Tinkatink", ["Fairy","Steel"], "Tinkatink → Tinkatuff (Lv.24) → Tinkaton (Lv.38)", "DLC"],
+            ["244", "Tinkatuff", ["Fairy","Steel"], "Tinkatink → Tinkatuff (Lv.24) → Tinkaton (Lv.38)", "DLC"],
+            ["245", "Tinkaton", ["Fairy","Steel"], "Tinkatink → Tinkatuff (Lv.24) → Tinkaton (Lv.38)", "DLC"],
+            ["246", "Glimmet", ["Rock","Poison"], "Glimmet → Glimmora (Lv.35)", "DLC"],
+            ["247", "Glimmora", ["Rock","Poison"], "Glimmet → Glimmora (Lv.35) → Mega Glimmora", "DLC"],
+            ["248", "Flamigo", ["Flying","Fighting"], "Không tiến hóa", "DLC"],
+            ["249", "Cyclizar", ["Dragon","Normal"], "Không tiến hóa", "DLC"],
+            ["M-003", "Mega Meganium", ["Grass","Fairy"], "Tiến hóa Mega từ #003 Meganium (Meganiumite)", "MEGA"],
+            ["M-006", "Mega Emboar", ["Fire","Fighting"], "Tiến hóa Mega từ #006 Emboar (Emboarite)", "MEGA"],
+            ["M-009", "Mega Feraligatr", ["Water","Dragon"], "Tiến hóa Mega từ #009 Feraligatr (Feraligatrite)", "MEGA"],
+            ["M-020", "Mega Beedrill", ["Bug","Poison"], "Tiến hóa Mega từ #020 Beedrill (Beedrillite)", "MEGA"],
+            ["M-023", "Mega Pidgeot", ["Normal","Flying"], "Tiến hóa Mega từ #023 Pidgeot (Pidgeotite)", "MEGA"],
+            ["M-026", "Mega Ampharos", ["Electric","Dragon"], "Tiến hóa Mega từ #026 Ampharos (Ampharosite)", "MEGA"],
+            ["M-033", "Mega Gyarados", ["Water","Dark"], "Tiến hóa Mega từ #033 Gyarados (Gyaradosite)", "MEGA"],
+            ["M-035", "Mega Barbaracle", ["Rock","Fighting"], "Tiến hóa Mega từ #035 Barbaracle (Barbaraclite)", "MEGA"],
+            ["M-037", "Mega Starmie", ["Water","Psychic"], "Tiến hóa Mega từ #037 Starmie (Starmite)", "MEGA"],
+            ["M-039", "Mega Floette", ["Fairy"], "Tiến hóa Mega từ #039 Eternal Floette (Floettite)", "MEGA"],
+            ["M-044", "Mega Meowstic", ["Psychic"], "Tiến hóa Mega từ #044 Meowstic (Meowsticite)", "MEGA"],
+            ["M-046", "Mega Pyroar", ["Fire","Normal"], "Tiến hóa Mega từ #046 Pyroar (Pyroarite)", "MEGA"],
+            ["M-054X", "Mega Raichu X", ["Electric"], "Tiến hóa Mega từ #054 Raichu (Raichunite X - DLC)", "MEGA_DLC"],
+            ["M-054Y", "Mega Raichu Y", ["Electric"], "Tiến hóa Mega từ #054 Raichu (Raichunite Y - DLC)", "MEGA_DLC"],
+            ["M-057", "Mega Clefable", ["Fairy","Flying"], "Tiến hóa Mega từ #057 Clefable (Clefablite)", "MEGA"],
+            ["M-064", "Mega Alakazam", ["Psychic"], "Tiến hóa Mega từ #064 Alakazam (Alakazite)", "MEGA"],
+            ["M-067", "Mega Gengar", ["Ghost","Poison"], "Tiến hóa Mega từ #067 Gengar (Gengarite)", "MEGA"],
+            ["M-070", "Mega Scolipede", ["Bug","Poison"], "Tiến hóa Mega từ #070 Scolipede (Scolipite)", "MEGA"],
+            ["M-076", "Mega Victreebel", ["Grass","Poison"], "Tiến hóa Mega từ #076 Victreebel (Victreebelite)", "MEGA"],
+            ["M-084", "Mega Medicham", ["Fighting","Psychic"], "Tiến hóa Mega từ #084 Medicham (Medichamite)", "MEGA"],
+            ["M-086", "Mega Manectric", ["Electric"], "Tiến hóa Mega từ #086 Manectric (Manectite)", "MEGA"],
+            ["M-089", "Mega Gardevoir", ["Psychic","Fairy"], "Tiến hóa Mega từ #089 Gardevoir (Gardevoirite)", "MEGA"],
+            ["M-090", "Mega Gallade", ["Psychic","Fighting"], "Tiến hóa Mega từ #090 Gallade (Galladite)", "MEGA"],
+            ["M-092", "Mega Houndoom", ["Dark","Fire"], "Tiến hóa Mega từ #092 Houndoom (Houndoominite)", "MEGA"],
+            ["M-094", "Mega Altaria", ["Dragon","Fairy"], "Tiến hóa Mega từ #094 Altaria (Altarianite)", "MEGA"],
+            ["M-095", "Mega Audino", ["Normal","Fairy"], "Tiến hóa Mega từ #095 Audino (Audinite)", "MEGA"],
+            ["M-110", "Mega Lopunny", ["Normal","Fighting"], "Tiến hóa Mega từ #110 Lopunny (Lopunnite)", "MEGA"],
+            ["M-112", "Mega Banette", ["Ghost"], "Tiến hóa Mega từ #112 Banette (Banettite)", "MEGA"],
+            ["M-117", "Mega Camerupt", ["Fire","Ground"], "Tiến hóa Mega từ #117 Camerupt (Cameruptite)", "MEGA"],
+            ["M-121", "Mega Excadrill", ["Ground","Steel"], "Tiến hóa Mega từ #121 Excadrill (Excadrillite)", "MEGA"],
+            ["M-130", "Mega Garchomp", ["Dragon","Ground"], "Tiến hóa Mega từ #130 Garchomp (Garchompite)", "MEGA"],
+            ["M-130Z", "Mega Garchomp Z", ["Dragon"], "Tiến hóa Mega Z từ #130 Garchomp (Garchompite Z - DLC)", "MEGA_DLC"],
+            ["M-132", "Mega Sableye", ["Dark","Ghost"], "Tiến hóa Mega từ #132 Sableye (Sablenite)", "MEGA"],
+            ["M-133", "Mega Mawile", ["Steel","Fairy"], "Tiến hóa Mega từ #133 Mawile (Mawilite)", "MEGA"],
+            ["M-134", "Mega Absol", ["Dark"], "Tiến hóa Mega từ #134 Absol (Absolite)", "MEGA"],
+            ["M-134Z", "Mega Absol Z", ["Dark","Ghost"], "Tiến hóa Mega Z từ #134 Absol (Absolite Z - DLC)", "MEGA_DLC"],
+            ["M-136", "Mega Lucario", ["Fighting","Steel"], "Tiến hóa Mega từ #136 Lucario (Lucarionite)", "MEGA"],
+            ["M-136Z", "Mega Lucario Z", ["Fighting","Steel"], "Tiến hóa Mega Z từ #136 Lucario (Lucarionite Z - DLC)", "MEGA_DLC"],
+            ["M-138", "Mega Slowbro", ["Water","Psychic"], "Tiến hóa Mega từ #138 Slowbro (Slowbronite)", "MEGA"],
+            ["M-141", "Mega Sharpedo", ["Water","Dark"], "Tiến hóa Mega từ #141 Sharpedo (Sharpedonite)", "MEGA"],
+            ["M-144", "Mega Eelektross", ["Electric"], "Tiến hóa Mega từ #144 Eelektross (Eelektrossite)", "MEGA"],
+            ["M-147", "Mega Dragonite", ["Dragon","Flying"], "Tiến hóa Mega từ #147 Dragonite (Dragoninite)", "MEGA"],
+            ["M-150", "Mega Venusaur", ["Grass","Poison"], "Tiến hóa Mega từ #150 Venusaur (Venusaurite)", "MEGA"],
+            ["M-153X", "Mega Charizard X", ["Fire","Dragon"], "Tiến hóa Mega từ #153 Charizard (Charizardite X)", "MEGA"],
+            ["M-153Y", "Mega Charizard Y", ["Fire","Flying"], "Tiến hóa Mega từ #153 Charizard (Charizardite Y)", "MEGA"],
+            ["M-156", "Mega Blastoise", ["Water"], "Tiến hóa Mega từ #156 Blastoise (Blastoisinite)", "MEGA"],
+            ["M-160", "Mega Malamar", ["Dark","Psychic"], "Tiến hóa Mega từ #160 Malamar (Malamarite)", "MEGA"],
+            ["M-162", "Mega Dragalge", ["Poison","Dragon"], "Tiến hóa Mega từ #162 Dragalge (Dragalgite)", "MEGA"],
+            ["M-170", "Mega Glalie", ["Ice"], "Tiến hóa Mega từ #170 Glalie (Glalitite)", "MEGA"],
+            ["M-171", "Mega Froslass", ["Ice","Ghost"], "Tiến hóa Mega từ #171 Froslass (Froslassite)", "MEGA"],
+            ["M-173", "Mega Abomasnow", ["Grass","Ice"], "Tiến hóa Mega từ #173 Abomasnow (Abomasite)", "MEGA"],
+            ["M-177", "Mega Scizor", ["Bug","Steel"], "Tiến hóa Mega từ #177 Scizor (Scizorite)", "MEGA"],
+            ["M-178", "Mega Pinsir", ["Bug","Flying"], "Tiến hóa Mega từ #178 Pinsir (Pinsirite)", "MEGA"],
+            ["M-179", "Mega Heracross", ["Bug","Fighting"], "Tiến hóa Mega từ #179 Heracross (Heracronite)", "MEGA"],
+            ["M-181", "Mega Hawlucha", ["Fighting","Flying"], "Tiến hóa Mega từ #181 Hawlucha (Hawluchanite)", "MEGA"],
+            ["M-185", "Mega Scrafty", ["Dark","Fighting"], "Tiến hóa Mega từ #185 Scrafty (Scraftinite)", "MEGA"],
+            ["M-191", "Mega Chandelure", ["Ghost","Fire"], "Tiến hóa Mega từ #191 Chandelure (Chandelurite)", "MEGA"],
+            ["M-192", "Mega Aerodactyl", ["Rock","Flying"], "Tiến hóa Mega từ #192 Aerodactyl (Aerodactylite)", "MEGA"],
+            ["M-198", "Mega Steelix", ["Steel","Ground"], "Tiến hóa Mega từ #198 Steelix (Steelixite)", "MEGA"],
+            ["M-201", "Mega Aggron", ["Steel"], "Tiến hóa Mega từ #201 Aggron (Aggronite)", "MEGA"],
+            ["M-208", "Mega Tyranitar", ["Rock","Dark"], "Tiến hóa Mega từ #208 Tyranitar (Tyranitarite)", "MEGA"],
+            ["M-211", "Mega Greninja", ["Water","Dark"], "Tiến hóa Mega từ #211 Greninja (Greninjite)", "MEGA"],
+            ["M-212", "Mega Falinks", ["Fighting"], "Tiến hóa Mega từ #212 Falinks (Falinksite)", "MEGA"],
+            ["M-215", "Mega Chesnaught", ["Grass","Fighting"], "Tiến hóa Mega từ #215 Chesnaught (Chesnaughtite)", "MEGA"],
+            ["M-216", "Mega Skarmory", ["Steel","Flying"], "Tiến hóa Mega từ #216 Skarmory (Skarmorite)", "MEGA"],
+            ["M-219", "Mega Delphox", ["Fire","Psychic"], "Tiến hóa Mega từ #219 Delphox (Delphoxite)", "MEGA"],
+            ["M-222", "Mega Salamence", ["Dragon","Flying"], "Tiến hóa Mega từ #222 Salamence (Salamencite)", "MEGA"],
+            ["M-223", "Mega Kangaskhan", ["Normal"], "Tiến hóa Mega từ #223 Kangaskhan (Kangaskhanite)", "MEGA"],
+            ["M-224", "Mega Drampa", ["Normal","Dragon"], "Tiến hóa Mega từ #224 Drampa (Drampanite)", "MEGA"],
+            ["M-227", "Mega Metagross", ["Steel","Psychic"], "Tiến hóa Mega từ #227 Metagross (Metagrossite)", "MEGA"],
+            ["M-230", "Mega Zygarde", ["Dragon","Ground"], "Tiến hóa Mega từ #230 Zygarde (Zygardite)", "MEGA"],
+            ["M-231", "Mega Diancie", ["Rock","Fairy"], "Tiến hóa Mega từ #231 Diancie (Diancite)", "MEGA_DLC"],
+            ["M-232X", "Mega Mewtwo X", ["Psychic","Fighting"], "Tiến hóa Mega từ #232 Mewtwo (Mewtwonite X)", "MEGA_DLC"],
+            ["M-232Y", "Mega Mewtwo Y", ["Psychic"], "Tiến hóa Mega từ #232 Mewtwo (Mewtwonite Y)", "MEGA_DLC"],
+            ["M-233", "Mega Rayquaza", ["Dragon","Flying"], "Tiến hóa Mega từ #233 Rayquaza (Dragon Ascent)", "MEGA_DLC"],
+            ["M-236", "Mega Heatran", ["Fire","Steel"], "Tiến hóa Mega từ #236 Heatran (Heatranite)", "MEGA_DLC"],
+            ["M-237", "Mega Darkrai", ["Dark"], "Tiến hóa Mega từ #237 Darkrai (Darkranite)", "MEGA_DLC"],
+            ["M-239", "Mega Zeraora", ["Electric"], "Tiến hóa Mega từ #239 Zeraora (Zeraorite)", "MEGA_DLC"],
+            ["M-242", "Mega Baxcalibur", ["Dragon","Ice"], "Tiến hóa Mega từ #242 Baxcalibur (Baxcalibrite)", "MEGA_DLC"],
+            ["M-247", "Mega Glimmora", ["Rock","Poison"], "Tiến hóa Mega từ #247 Glimmora (Glimmorite)", "MEGA_DLC"]
+        ];
+
+        function inferLocation(types, category) {
+            if (category === "MEGA" || category === "MEGA_DLC") return "Kích hoạt Mega Evolution trong chiến đấu bằng Mega Ring & Mega Stone tương ứng.";
+            if (category === "DLC") return "Hyperspace Lumiose (Khu vực mở rộng DLC Mega Dimension).";
+            if (types.includes("Water")) return "Kênh đào Lumiose & Hồ nước trong Wild Zones.";
+            if (types.includes("Ghost") || types.includes("Dark")) return "Ngõ hẻm tối & Wild Zones (Xuất hiện nhiều vào Ban đêm).";
+            if (types.includes("Flying")) return "Mái nhà, giàn giáo & Không phận Thành phố Lumiose.";
+            if (types.includes("Rock") || types.includes("Ground") || types.includes("Steel")) return "Khu công trường tái thiết & Đường hầm Lumiose.";
+            if (types.includes("Grass") || types.includes("Bug")) return "Công viên trung tâm & Wild Zones sinh thái rừng.";
+            return "Các phân khu Thành phố Lumiose & Wild Zones.";
+        }
+
+        const POKEDEX = [
+            ...BASE_230_RAW.map(([id, name, types, evoStr], idx) => ({
+                id, sortOrder: idx + 1, name, natId: NAT_ID_BY_NAME[name] || 25, types, category: "BASE_230",
+                location: inferLocation(types, "BASE_230"),
+                evoChain: [{ name, note: evoStr }]
+            })),
+            ...DLC_AND_MEGA_RAW.map(([id, name, types, evoStr, category], idx) => ({
+                id, sortOrder: 1000 + idx, name, natId: NAT_ID_BY_NAME[name] || 150, types, category,
+                location: inferLocation(types, category),
+                evoChain: [{ name, note: evoStr }]
+            }))
+        ];
+
+        // =========================================================================
+        // 4. TRẠNG THÁI ỨNG DỤNG & HÀM TIỆN ÍCH CỐT LÕI
+        // =========================================================================
+        let currentSlide = 0;
+        let selectedPokemonId = "001";
+        let selectedSkillPokemonId = "001";
+        let selectedTypeFilter = "ALL";
+        let selectedGroupFilter = "ALL";
+        let searchQuery = "";
+        let moveSearchQuery = "";
+
+        function goToSlide(index) {
+            currentSlide = Math.max(0, Math.min(2, index));
+            const wrapper = document.getElementById("slides-wrapper");
+            wrapper.style.transform = `translateX(-${currentSlide * 33.333333}%)`;
+
+            const btns = [
+                document.getElementById("btn-slide-1"),
+                document.getElementById("btn-slide-2"),
+                document.getElementById("btn-slide-3")
+            ];
+            btns.forEach((btn, i) => {
+                if (i === currentSlide) {
+                    btn.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 shadow-md";
+                } else {
+                    btn.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-300 hover:text-white hover:bg-slate-800";
+                }
+            });
+
+            const floatPrev = document.getElementById("float-prev");
+            const floatNext = document.getElementById("float-next");
+            if (floatPrev) floatPrev.className = currentSlide > 0 ? "hidden md:flex fixed left-3 top-1/2 -translate-y-1/2 z-40 w-10 h-10 rounded-full glass-card items-center justify-center text-cyan-300 hover:bg-cyan-500/20 transition shadow-lg" : "hidden";
+            if (floatNext) floatNext.className = currentSlide < 2 ? "hidden md:flex fixed right-3 top-1/2 -translate-y-1/2 z-40 w-10 h-10 rounded-full glass-card items-center justify-center text-cyan-300 hover:bg-cyan-500/20 transition shadow-lg" : "hidden";
+        }
+
+        function prevSlide() { goToSlide(currentSlide - 1); }
+        function nextSlide() { goToSlide(currentSlide + 1); }
+
+        function getSpriteUrl(natId) {
+            return `./sprites/${natId || 25}.png`;
+        }
+
+        function handleImgError(img) {
+            img.onerror = null;
+            img.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><path d='M4 32h56' stroke='%2338bdf8' stroke-width='3'/><circle cx='32' cy='32' r='8' fill='%230f172a' stroke='%2338bdf8' stroke-width='3'/></svg>";
+        }
+
+        function createTypeBadge(typeKey, size = "md") {
+            const t = TYPES[typeKey] || { vi: typeKey, color: "#64748b" };
+            const sizeCls = size === "sm" ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-xs";
+            return `<span class="inline-flex items-center rounded-full font-bold text-slate-950 shadow-sm ${sizeCls}" style="background-color: ${t.color}">${t.vi}</span>`;
+        }
+
+        function getDefenseMultipliers(defTypes) {
+            const res = { 4: [], 2: [], 1: [], 0.5: [], 0.25: [], 0: [] };
+            Object.keys(TYPES).forEach(atkType => {
+                let mult = 1;
+                defTypes.forEach(defType => {
+                    const chart = TYPE_CHART[atkType];
+                    if (chart && chart[defType] !== undefined) mult *= chart[defType];
+                });
+                if (res[mult] !== undefined) res[mult].push(atkType);
+            });
+            return res;
+        }
+
+        // =========================================================================
+        // 5. SLIDE 1: TRA CỨU POKÉMON
+        // =========================================================================
+        function renderTypeFilters() {
+            const container = document.getElementById("type-filter-container");
+            let html = `<button onclick="setTypeFilter('ALL')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${selectedTypeFilter === 'ALL' ? 'bg-cyan-400 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">Tất cả</button>`;
+            Object.keys(TYPES).forEach(tKey => {
+                const t = TYPES[tKey];
+                const isActive = selectedTypeFilter === tKey;
+                html += `<button onclick="setTypeFilter('${tKey}')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${isActive ? 'ring-2 ring-white text-slate-950 scale-105' : 'text-slate-950 opacity-80 hover:opacity-100'}" style="background-color: ${t.color}">${t.vi}</button>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function setTypeFilter(tKey) {
+            selectedTypeFilter = tKey;
+            renderTypeFilters();
+            renderPokemonList();
+        }
+
+        function setGroupFilter(group) {
+            selectedGroupFilter = group;
+            renderPokemonList();
+        }
+
+        function resetFilters() {
+            selectedTypeFilter = "ALL";
+            selectedGroupFilter = "ALL";
+            searchQuery = "";
+            document.getElementById("search-input").value = "";
+            document.getElementById("group-filter").value = "ALL";
+            renderTypeFilters();
+            renderPokemonList();
+        }
+
+        function renderPokemonList() {
+            const listEl = document.getElementById("pokemon-list");
+            const countEl = document.getElementById("result-count");
+            const q = searchQuery.trim().toLowerCase();
+
+            const filtered = POKEDEX.filter(p => {
+                const matchSearch = !q || p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q) || p.types.some(t => TYPES[t].vi.toLowerCase().includes(q));
+                const matchType = selectedTypeFilter === "ALL" || p.types.includes(selectedTypeFilter);
+                const matchGroup = selectedGroupFilter === "ALL"
+                    || (selectedGroupFilter === "BASE_230" && p.category === "BASE_230")
+                    || (selectedGroupFilter === "MEGA" && (p.category === "MEGA" || p.category === "MEGA_DLC"))
+                    || (selectedGroupFilter === "DLC" && (p.category === "DLC" || p.category === "MEGA_DLC"));
+                return matchSearch && matchType && matchGroup;
+            }).sort((a, b) => a.sortOrder - b.sortOrder);
+
+            countEl.textContent = `${filtered.length} loài`;
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="p-6 text-center text-slate-400 text-sm">Không tìm thấy Pokémon phù hợp.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(p => {
+                const isSelected = p.id === selectedPokemonId;
+                const badgeTag = p.category === "MEGA" ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-300 font-bold">MEGA</span>`
+                    : p.category === "MEGA_DLC" ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">MEGA DLC</span>`
+                    : p.category === "DLC" ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">DLC</span>` : "";
+
+                return `
+                    <div onclick="selectPokemon('${p.id}')" class="cursor-pointer p-2.5 rounded-xl border transition-all flex items-center justify-between gap-3 ${isSelected ? 'bg-cyan-500/15 border-cyan-400 shadow-md' : 'bg-slate-900/60 border-slate-800 hover:border-slate-600'}">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img src="${getSpriteUrl(p.natId)}" onerror="handleImgError(this)" class="w-11 h-11 object-contain bg-slate-950/60 rounded-lg p-1 shrink-0" alt="${p.name}">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs font-mono text-slate-400">#${p.id}</span>
+                                    <span class="font-bold text-sm text-white truncate">${p.name}</span>
+                                    ${badgeTag}
+                                </div>
+                                <div class="flex flex-wrap gap-1 mt-1">${p.types.map(t => createTypeBadge(t, 'sm')).join('')}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function selectPokemon(id) {
+            selectedPokemonId = id;
+            renderPokemonList();
+            renderPokemonDetail();
+        }
+
+        function openSkillsForPokemon(id) {
+            selectedSkillPokemonId = id;
+            clearMoveSearch();
+            renderSkillView();
+            goToSlide(2);
+        }
+
+        function renderPokemonDetail() {
+            const p = POKEDEX.find(x => x.id === selectedPokemonId) || POKEDEX[0];
+            const mults = getDefenseMultipliers(p.types);
+            const weakTypes = [...mults[4], ...mults[2]];
+            const resistTypes = [...mults[0.5], ...mults[0.25], ...mults[0]];
+
+            const counters = POKEDEX.filter(c => c.id !== p.id && c.types.some(t => weakTypes.includes(t))).slice(0, 4);
+
+            document.getElementById("pokemon-detail").innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+                    <div class="flex items-center gap-4">
+                        <img src="${getSpriteUrl(p.natId)}" onerror="handleImgError(this)" class="w-20 h-20 object-contain bg-slate-950/80 rounded-2xl p-2 border border-slate-700" alt="${p.name}">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm font-mono text-cyan-400 font-bold">#${p.id}</span>
+                                <h2 class="text-2xl font-extrabold text-white">${p.name}</h2>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 mt-2">${p.types.map(t => createTypeBadge(t)).join('')}</div>
+                        </div>
+                    </div>
+                    <button onclick="openSkillsForPokemon('${p.id}')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-bold text-xs sm:text-sm hover:opacity-90 transition shadow-lg">
+                        ⚡ Xem toàn bộ Chiêu thức
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-800">
+                        <p class="text-xs font-bold text-cyan-400 uppercase tracking-wider mb-1.5">Chuỗi tiến hóa</p>
+                        <p class="text-sm text-slate-200 leading-relaxed">${p.evoChain[0].note}</p>
+                    </div>
+                    <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-800">
+                        <p class="text-xs font-bold text-yellow-400 uppercase tracking-wider mb-1.5">Nơi xuất hiện (Lumiose)</p>
+                        <p class="text-sm text-slate-200 leading-relaxed">${p.location}</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-rose-950/20 p-4 rounded-xl border border-rose-500/30">
+                        <p class="text-xs font-bold text-rose-400 uppercase tracking-wider mb-2">Điểm yếu (Nhận x2 / x4 sát thương)</p>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${weakTypes.length ? weakTypes.map(t => createTypeBadge(t, 'sm')).join('') : '<span class="text-xs text-slate-400">Không có điểm yếu</span>'}
+                        </div>
+                    </div>
+                    <div class="bg-emerald-950/20 p-4 rounded-xl border border-emerald-500/30">
+                        <p class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-2">Kháng / Miễn nhiễm (x0.5 / x0.25 / x0)</p>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${resistTypes.length ? resistTypes.map(t => createTypeBadge(t, 'sm')).join('') : '<span class="text-xs text-slate-400">Không có hệ kháng</span>'}
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2.5">Gợi ý Pokémon thích hợp để đối đầu</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        ${counters.map(c => `
+                            <div onclick="selectPokemon('${c.id}')" class="cursor-pointer bg-slate-900/80 hover:bg-slate-800 border border-slate-800 rounded-xl p-2.5 flex items-center gap-2 transition">
+                                <img src="${getSpriteUrl(c.natId)}" onerror="handleImgError(this)" class="w-9 h-9 object-contain" alt="${c.name}">
+                                <div class="min-w-0">
+                                    <p class="text-xs font-bold text-white truncate">${c.name}</p>
+                                    <div class="flex gap-1 mt-0.5">${c.types.map(t => createTypeBadge(t, 'sm')).join('')}</div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 6. SLIDE 2: MÁY TÍNH TƯƠNG TÁC SONG HỆ
+        // =========================================================================
+        function initDualTypeSelects() {
+            const s1 = document.getElementById("calc-type-1");
+            const s2 = document.getElementById("calc-type-2");
+            let opts1 = "";
+            let opts2 = `<option value="NONE">-- Không chọn Hệ 2 --</option>`;
+            Object.keys(TYPES).forEach(k => {
+                opts1 += `<option value="${k}">${TYPES[k].vi} (${k})</option>`;
+                opts2 += `<option value="${k}">${TYPES[k].vi} (${k})</option>`;
+            });
+            s1.innerHTML = opts1;
+            s2.innerHTML = opts2;
+            s1.value = "Dragon";
+            s2.value = "Ground";
+            updateDualTypeCalc();
+        }
+
+        function resetDualType() {
+            document.getElementById("calc-type-2").value = "NONE";
+            updateDualTypeCalc();
+        }
+
+        function updateDualTypeCalc() {
+            const t1 = document.getElementById("calc-type-1").value;
+            const t2 = document.getElementById("calc-type-2").value;
+            const defTypes = (t2 === "NONE" || t2 === t1) ? [t1] : [t1, t2];
+
+            document.getElementById("calc-selected-badges").innerHTML = defTypes.map(t => createTypeBadge(t)).join('');
+            const mults = getDefenseMultipliers(defTypes);
+
+            const groups = [
+                { mult: 4, label: "Rất Yếu (x4 Sát thương)", cls: "border-rose-500/40 bg-rose-950/20 text-rose-300" },
+                { mult: 2, label: "Yếu (x2 Sát thương)", cls: "border-orange-500/40 bg-orange-950/20 text-orange-300" },
+                { mult: 0.5, label: "Kháng (x0.5 Sát thương)", cls: "border-emerald-500/40 bg-emerald-950/20 text-emerald-300" },
+                { mult: 0.25, label: "Siêu Kháng (x0.25 Sát thương)", cls: "border-cyan-500/40 bg-cyan-950/20 text-cyan-300" },
+                { mult: 0, label: "Miễn Nhiễm (x0 Sát thương)", cls: "border-slate-600 bg-slate-900/80 text-slate-300" },
+                { mult: 1, label: "Bình Thường (x1 Sát thương)", cls: "border-slate-800 bg-slate-900/40 text-slate-400" }
+            ];
+
+            document.getElementById("calc-results").innerHTML = groups.map(g => `
+                <div class="p-4 rounded-xl border ${g.cls}">
+                    <p class="text-xs font-bold uppercase tracking-wider mb-2">${g.label}</p>
+                    <div class="flex flex-wrap gap-1.5">
+                        ${mults[g.mult].length ? mults[g.mult].map(t => createTypeBadge(t, 'sm')).join('') : '<span class="text-xs opacity-60">Không có</span>'}
+                    </div>
+                </div>
+            `).join('');
+
+            const matches = POKEDEX.filter(p => {
+                if (defTypes.length === 1) return p.types.length === 1 && p.types[0] === defTypes[0];
+                return p.types.length === 2 && defTypes.every(t => p.types.includes(t));
+            });
+
+            document.getElementById("calc-pokemon-matches").innerHTML = `
+                <h3 class="text-sm font-bold text-white uppercase tracking-wider">Pokémon sở hữu tổ hợp hệ này (${matches.length})</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
+                    ${matches.length ? matches.slice(0, 12).map(p => `
+                        <div onclick="selectPokemon('${p.id}'); goToSlide(0);" class="cursor-pointer bg-slate-900/80 hover:bg-slate-800 border border-slate-800 rounded-xl p-2.5 flex flex-col items-center text-center transition">
+                            <img src="${getSpriteUrl(p.natId)}" onerror="handleImgError(this)" class="w-12 h-12 object-contain" alt="${p.name}">
+                            <p class="text-xs font-bold text-white mt-1 truncate w-full">${p.name}</p>
+                        </div>
+                    `).join('') : '<p class="text-xs text-slate-400 col-span-full">Chưa có Pokémon nào trong Pokédex sở hữu đúng cặp hệ này.</p>'}
+                </div>
+            `;
+
+            const atkPriority = [...mults[4], ...mults[2]];
+            const counters = POKEDEX.filter(p => p.types.some(t => atkPriority.includes(t))).slice(0, 6);
+            document.getElementById("calc-counter-suggestions").innerHTML = `
+                <h3 class="text-sm font-bold text-emerald-400 uppercase tracking-wider">Gợi ý Pokémon đối đầu hiệu quả</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
+                    ${counters.map(p => `
+                        <div onclick="selectPokemon('${p.id}'); goToSlide(0);" class="cursor-pointer bg-slate-900/80 hover:bg-slate-800 border border-slate-800 rounded-xl p-2.5 flex flex-col items-center text-center transition">
+                            <img src="${getSpriteUrl(p.natId)}" onerror="handleImgError(this)" class="w-12 h-12 object-contain" alt="${p.name}">
+                            <p class="text-xs font-bold text-white mt-1 truncate w-full">${p.name}</p>
+                            <div class="flex gap-1 mt-1">${p.types.map(t => createTypeBadge(t, 'sm')).join('')}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 7. SLIDE 3: KHO CHIÊU THỨC (SKILLS), LEARNSET, TM/TUTOR & TÌM KIẾM SKILL
+        // =========================================================================
+        function getAllSkillsForPokemon(p) {
+            const list = [];
+            p.types.forEach(t => {
+                if (SKILLS_BY_TYPE[t]) {
+                    SKILLS_BY_TYPE[t].forEach(s => {
+                        list.push({ ...s, type: t, isStab: true });
+                    });
+                }
+            });
+            if (list.length < 3 && SKILLS_BY_TYPE.Normal) {
+                SKILLS_BY_TYPE.Normal.forEach(s => list.push({ ...s, type: "Normal", isStab: p.types.includes("Normal") }));
+            }
+            return list.sort((a, b) => (b.best ? 1 : 0) - (a.best ? 1 : 0) || b.power - a.power);
+        }
+
+        function getLevelUpLearnset(p) {
+            const learnset = [
+                { lv: 1, name: "Tackle", type: "Normal", cat: "Vật lý", power: 40, cd: "3s", desc: "Lao vào húc cơ bản, hồi chiêu cực nhanh." },
+                { lv: 5, name: "Quick Attack", type: "Normal", cat: "Vật lý", power: 40, cd: "3s", desc: "Lao tới chớp nhoáng, dễ né đòn phản công." }
+            ];
+            let lvCursor = 10;
+            p.types.forEach(t => {
+                const typeSkills = SKILLS_BY_TYPE[t] || [];
+                typeSkills.forEach(s => {
+                    learnset.push({ lv: lvCursor, ...s, type: t });
+                    lvCursor += 8;
+                });
+            });
+            return learnset.sort((a, b) => a.lv - b.lv);
+        }
+
+        // Tạo danh sách Chiêu thức Tùy chỉnh (TM / Move Tutor) mà game cung cấp cho Pokémon
+        function getCustomizableMoves(p) {
+            const tms = [];
+            p.types.forEach(t => {
+                if (TM_MOVES_DB[t]) {
+                    TM_MOVES_DB[t].forEach(m => tms.push({ ...m, isStab: true }));
+                }
+            });
+            // Thêm các TM phổ biến (Universal)
+            TM_MOVES_DB.Universal.forEach(m => {
+                tms.push({ ...m, isStab: p.types.includes(m.type) });
+            });
+            return tms;
+        }
+
+        // Tổng hợp toàn bộ kho Skill (gồm Level-up + TM/Tutor) để phục vụ tìm kiếm theo tên Skill
+        function getAllUniqueSkills() {
+            const map = new Map();
+            Object.keys(SKILLS_BY_TYPE).forEach(t => {
+                SKILLS_BY_TYPE[t].forEach(s => {
+                    if (!map.has(s.name)) map.set(s.name, { ...s, type: t, source: "Level-up" });
+                });
+            });
+            Object.keys(TM_MOVES_DB).forEach(t => {
+                TM_MOVES_DB[t].forEach(m => {
+                    if (!map.has(m.name)) {
+                        map.set(m.name, { ...m, tier: m.power >= 90 ? "S" : "A", source: m.tm });
+                    }
+                });
+            });
+            return Array.from(map.values());
+        }
+
+        function clearMoveSearch() {
+            moveSearchQuery = "";
+            document.getElementById("move-search-input").value = "";
+            document.getElementById("clear-move-search").classList.add("hidden");
+            document.getElementById("skill-search-results").classList.add("hidden");
+        }
+
+        function renderSkillSearch() {
+            const q = moveSearchQuery.trim().toLowerCase();
+            const container = document.getElementById("skill-search-results");
+            const clearBtn = document.getElementById("clear-move-search");
+
+            if (!q) {
+                clearBtn.classList.add("hidden");
+                container.classList.add("hidden");
+                return;
+            }
+
+            clearBtn.classList.remove("hidden");
+            container.classList.remove("hidden");
+
+            const allSkills = getAllUniqueSkills();
+            const matched = allSkills.filter(s => s.name.toLowerCase().includes(q) || TYPES[s.type].vi.toLowerCase().includes(q));
+
+            if (matched.length === 0) {
+                container.innerHTML = `<div class="glass-card rounded-2xl p-5 text-center text-sm text-slate-400">Không tìm thấy chiêu thức nào khớp với "${moveSearchQuery}".</div>`;
+                return;
+            }
+
+            container.innerHTML = matched.map(s => {
+                const eff2 = Object.keys(TYPE_CHART[s.type] || {}).filter(k => TYPE_CHART[s.type][k] === 2);
+                const eff05 = Object.keys(TYPE_CHART[s.type] || {}).filter(k => TYPE_CHART[s.type][k] === 0.5);
+                const eff0 = Object.keys(TYPE_CHART[s.type] || {}).filter(k => TYPE_CHART[s.type][k] === 0);
+                const owners = POKEDEX.filter(p => s.type === "Normal" || p.types.includes(s.type)).slice(0, 8);
+
+                const dmgMechanic = s.cat === "Vật lý"
+                    ? "Tính theo chỉ số <b>Công Vật Lý (Atk)</b> của Pokémon tấn công trừ <b>Thủ Vật Lý (Def)</b> của mục tiêu."
+                    : s.cat === "Đặc biệt"
+                    ? "Tính theo chỉ số <b>Công Đặc Biệt (Sp.Atk)</b> của Pokémon tấn công trừ <b>Thủ Đặc Biệt (Sp.Def)</b> của mục tiêu."
+                    : "Chiêu thức <b>Trạng thái (Status)</b>: Không gây sát thương trực tiếp, dùng để cường hóa chỉ số hoặc phòng thủ.";
+
+                return `
+                    <div class="glass-card rounded-2xl p-5 border-amber-500/30 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                            <div class="flex items-center gap-2.5 flex-wrap">
+                                <span class="text-lg font-extrabold text-amber-300">${s.name}</span>
+                                ${createTypeBadge(s.type)}
+                                <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold">${s.cat}</span>
+                                ${s.source ? `<span class="text-xs px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold">${s.source}</span>` : ''}
+                            </div>
+                            <div class="flex items-center gap-3 text-xs font-mono">
+                                <span class="text-slate-300">Sức mạnh: <b class="text-white">${s.power || '-'}</b></span>
+                                <span class="text-cyan-300">Hồi chiêu: <b>${s.cd}</b></span>
+                                <span class="text-emerald-300">Phạm vi: <b>${s.range}</b></span>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-800 space-y-2 text-xs sm:text-sm text-slate-300">
+                            <p><b class="text-amber-400">Cơ chế gây sát thương:</b> ${dmgMechanic}</p>
+                            <p><b class="text-cyan-400">Hiệu ứng & Thực hiện:</b> ${s.desc} Nếu Pokémon dùng chiêu có cùng hệ <b>${TYPES[s.type].vi}</b>, sát thương được nhân thêm <b>STAB x1.5</b>.</p>
+                            <div class="flex flex-wrap gap-3 pt-1">
+                                <span><b class="text-emerald-400">Khắc chế x2:</b> ${eff2.length ? eff2.map(t => TYPES[t].vi).join(', ') : 'Không'}</span>
+                                <span><b class="text-orange-400">Bị kháng x0.5:</b> ${eff05.length ? eff05.map(t => TYPES[t].vi).join(', ') : 'Không'}</span>
+                                ${eff0.length ? `<span><b class="text-rose-400">Vô hiệu x0:</b> ${eff0.map(t => TYPES[t].vi).join(', ')}</span>` : ''}
+                            </div>
+                        </div>
+
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase mb-2">Pokémon tiêu biểu sử dụng được chiêu này:</p>
+                            <div class="flex flex-wrap gap-2">
+                                ${owners.map(o => `
+                                    <button onclick="selectedSkillPokemonId='${o.id}'; clearMoveSearch(); renderSkillView();" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-white flex items-center gap-1.5 transition">
+                                        <img src="${getSpriteUrl(o.natId)}" onerror="handleImgError(this)" class="w-5 h-5 object-contain">
+                                        <span>${o.name}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderSkillView() {
+            const p = POKEDEX.find(x => x.id === selectedSkillPokemonId) || POKEDEX[0];
+            const skills = getAllSkillsForPokemon(p);
+            const learnset = getLevelUpLearnset(p);
+            const customMoves = getCustomizableMoves(p);
+
+            document.getElementById("skill-detail-container").innerHTML = `
+                <div class="glass-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <img src="${getSpriteUrl(p.natId)}" onerror="handleImgError(this)" class="w-16 h-16 object-contain bg-slate-950/80 rounded-xl p-1.5 border border-slate-700" alt="${p.name}">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-mono text-emerald-400 font-bold">#${p.id}</span>
+                                <h3 class="text-xl font-extrabold text-white">${p.name}</h3>
+                            </div>
+                            <div class="flex gap-1.5 mt-1.5">${p.types.map(t => createTypeBadge(t, 'sm')).join('')}</div>
+                        </div>
+                    </div>
+                    <button onclick="selectPokemon('${p.id}'); goToSlide(0);" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition">
+                        ← Quay lại hồ sơ Pokémon
+                    </button>
+                </div>
+
+                <!-- Phần 1: Các Skill được đánh giá cao -->
+                <div class="space-y-3">
+                    <h4 class="text-sm font-bold text-emerald-400 uppercase tracking-wider">★ Chiêu thức được đánh giá cao & Khuyên dùng</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${skills.map(s => `
+                            <div class="glass-card rounded-2xl p-4 border ${s.best ? 'border-emerald-400/50 bg-emerald-950/10' : 'border-slate-800'} space-y-2.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="font-extrabold text-white text-base">${s.name}</span>
+                                        ${createTypeBadge(s.type, 'sm')}
+                                        ${s.best ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 font-extrabold">KHUYÊN DÙNG (TIER ${s.tier})</span>` : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold">TIER ${s.tier}</span>`}
+                                    </div>
+                                    ${s.isStab ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold">STAB x1.5</span>` : ''}
+                                </div>
+                                <div class="flex flex-wrap gap-3 text-xs text-slate-300 font-mono">
+                                    <span>Loại: <b class="text-white">${s.cat}</b></span>
+                                    <span>Sức mạnh: <b class="text-amber-300">${s.power}</b></span>
+                                    <span>Hồi chiêu: <b class="text-cyan-300">${s.cd}</b></span>
+                                    <span>Phạm vi: <b class="text-emerald-300">${s.range}</b></span>
+                                </div>
+                                <p class="text-xs text-slate-300 leading-relaxed">${s.desc}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- Phần 2: Toàn bộ Skill học được theo cấp độ -->
+                <div class="glass-card rounded-2xl p-5 space-y-3">
+                    <h4 class="text-sm font-bold text-slate-200 uppercase tracking-wider">Toàn bộ chiêu thức học theo cấp độ (Level-up Learnset)</h4>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="border-b border-slate-800 text-slate-400 text-xs uppercase">
+                                    <th class="py-2.5 px-2">Cấp</th>
+                                    <th class="py-2.5 px-2">Tên chiêu</th>
+                                    <th class="py-2.5 px-2">Hệ</th>
+                                    <th class="py-2.5 px-2">Loại</th>
+                                    <th class="py-2.5 px-2">Sức mạnh</th>
+                                    <th class="py-2.5 px-2">Hồi chiêu</th>
+                                    <th class="py-2.5 px-2">Cơ chế</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800/60">
+                                ${learnset.map(m => `
+                                    <tr class="hover:bg-slate-900/50">
+                                        <td class="py-2.5 px-2 font-mono text-cyan-400 font-bold">Lv.${m.lv}</td>
+                                        <td class="py-2.5 px-2 font-bold text-white">${m.name}</td>
+                                        <td class="py-2.5 px-2">${createTypeBadge(m.type, 'sm')}</td>
+                                        <td class="py-2.5 px-2 text-slate-300">${m.cat}</td>
+                                        <td class="py-2.5 px-2 font-mono text-amber-300">${m.power}</td>
+                                        <td class="py-2.5 px-2 font-mono text-emerald-300">${m.cd}</td>
+                                        <td class="py-2.5 px-2 text-slate-400 text-xs">${m.desc}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Phần 3: Chiêu thức tùy chỉnh (TM / Move Tutor) -->
+                <div class="glass-card rounded-2xl p-5 space-y-3 border-cyan-500/20">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <h4 class="text-sm font-bold text-cyan-300 uppercase tracking-wider">Chiêu thức tùy chỉnh (TM / Move Tutor)</h4>
+                        <span class="text-xs text-slate-400">Có thể gắn tự do cho Pokémon tại Túi đồ (Bag)</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="border-b border-slate-800 text-slate-400 text-xs uppercase">
+                                    <th class="py-2.5 px-2">Mã TM</th>
+                                    <th class="py-2.5 px-2">Tên chiêu</th>
+                                    <th class="py-2.5 px-2">Hệ</th>
+                                    <th class="py-2.5 px-2">Loại</th>
+                                    <th class="py-2.5 px-2">Sức mạnh</th>
+                                    <th class="py-2.5 px-2">Hồi chiêu</th>
+                                    <th class="py-2.5 px-2">Cơ chế</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800/60">
+                                ${customMoves.map(m => `
+                                    <tr class="hover:bg-slate-900/50">
+                                        <td class="py-2.5 px-2 font-mono text-amber-400 font-bold">${m.tm}</td>
+                                        <td class="py-2.5 px-2 font-bold text-white">${m.name}</td>
+                                        <td class="py-2.5 px-2">${createTypeBadge(m.type, 'sm')}</td>
+                                        <td class="py-2.5 px-2 text-slate-300">${m.cat}</td>
+                                        <td class="py-2.5 px-2 font-mono text-amber-300">${m.power || '-'}</td>
+                                        <td class="py-2.5 px-2 font-mono text-emerald-300">${m.cd}</td>
+                                        <td class="py-2.5 px-2 text-slate-400 text-xs">${m.desc}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 8. KHỞI TẠO SỰ KIỆN
+        // =========================================================================
+        document.getElementById("search-input").addEventListener("input", (e) => {
+            searchQuery = e.target.value;
+            renderPokemonList();
+        });
+
+        document.getElementById("move-search-input").addEventListener("input", (e) => {
+            moveSearchQuery = e.target.value;
+            renderSkillSearch();
+        });
+
+        const skillInput = document.getElementById("skill-search-input");
+        const skillDropdown = document.getElementById("skill-search-dropdown");
+        skillInput.addEventListener("input", (e) => {
+            const q = e.target.value.trim().toLowerCase();
+            if (!q) { skillDropdown.classList.add("hidden"); return; }
+            const matches = POKEDEX.filter(p => p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q)).slice(0, 10);
+            if (matches.length === 0) { skillDropdown.classList.add("hidden"); return; }
+            skillDropdown.innerHTML = matches.map(p => `
+                <div onclick="selectedSkillPokemonId='${p.id}'; skillInput.value='${p.name}'; skillDropdown.classList.add('hidden'); renderSkillView();" class="cursor-pointer px-3.5 py-2.5 hover:bg-slate-800 flex items-center gap-3 border-b border-slate-800/60 last:border-0">
+                    <img src="${getSpriteUrl(p.natId)}" onerror="handleImgError(this)" class="w-8 h-8 object-contain">
+                    <div>
+                        <span class="text-xs font-mono text-slate-400">#${p.id}</span>
+                        <span class="text-sm font-bold text-white ml-1">${p.name}</span>
+                    </div>
+                </div>
+            `).join('');
+            skillDropdown.classList.remove("hidden");
+        });
+
+        document.addEventListener("click", (e) => {
+            if (!skillInput.contains(e.target) && !skillDropdown.contains(e.target)) {
+                skillDropdown.classList.add("hidden");
+            }
+        });
+
+        // Khởi chạy ứng dụng
+        renderTypeFilters();
+        renderPokemonList();
+        renderPokemonDetail();
+        initDualTypeSelects();
+        renderSkillView();
+
+        // Đăng ký Service Worker cho PWA Offline
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./sw.js").catch((err) => {
+                    console.log("Service Worker registration failed:", err);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
